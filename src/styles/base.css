@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  /* color-scheme: light dark; */
   --bg: #ffffff;
   --bg-dark: #000000;
   --outline: #ffffff;
@@ -9,6 +9,7 @@
 }
 
 body {
-  background-color: light-dark(var(--bg), var(--bg-dark));
+  /* background-color: light-dark(var(--bg), var(--bg-dark)); */
+  background-color: var(--gray-2);
   font-family: var(--font);
 }

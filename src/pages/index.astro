@@ -1,7 +1,97 @@
 ---
 import BaseLayout from "~/layouts/BaseLayout.astro";
+import { Image } from "astro:assets";
+import Collage from "../assets/collage1.png";
 ---
 
 <BaseLayout title="Landing Page" description="landing page">
-  <h1>Home Page</h1>
+  <header>
+    <section class="hero">
+      <h1 class="hero-message">
+        <div>Serving ORANGE COUNTY</div>
+        <div>For Over 10 years.</div>
+      </h1>
+      <p class="under-hero">We deliver great results at a great price!</p>
+      <div class="button-list">
+        <button class="primary">Get Quote</button>
+        <a href="/projects"><button>View Projects</button></a>
+      </div>
+    </section>
+    <picture class="promo-art">
+      <Image src={Collage} alt="a random doodle" />
+    </picture>
+  </header>
 </BaseLayout>
+
+<style>
+  @import "https://unpkg.com/open-props";
+  @import "https://unpkg.com/open-props/normalize.min.css";
+
+  body {
+    display: flex;
+  }
+
+  header {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr 1fr;
+    /* background: var(--surface-1); */
+  }
+
+  .hero {
+    padding: var(--size-10);
+    display: grid;
+    gap: var(--size-5);
+  }
+
+  .hero-message {
+    display: grid;
+    grid-template-columns: max-content;
+    color: var(--orange-5);
+    line-height: var(--font-lineheight-0);
+  }
+
+  .hero-message > div:last-child {
+    color: var(--indigo-7);
+  }
+
+  .under-hero {
+    color: var(--gray-8);
+    font-size: var(--font-size-4);
+    margin-block-end: var(--size-3);
+  }
+
+  .button-list {
+    display: flex;
+    gap: var(--size-3);
+  }
+
+  button {
+    background: white;
+    color: var(--indigo-8);
+    font-size: var(--font-size-3);
+    padding-inline: var(--size-8);
+    padding-block: var(--size-3);
+    border-radius: var(--radius-2);
+    box-shadow: var(--shadow-2);
+  }
+
+  button.primary {
+    background: var(--indigo-8);
+    text-shadow: 0 1px 0 var(--indigo-9);
+    color: white;
+  }
+
+  button.primary:hover {
+    background: var(--indigo-7);
+  }
+
+  .promo-art {
+    align-self: stretch;
+  }
+
+  .promo-art > img {
+    block-size: 100%;
+    object-fit: cover;
+  }
+</style>
