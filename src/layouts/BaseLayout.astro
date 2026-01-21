@@ -1,6 +1,7 @@
 ---
 import "~/styles/reset.css";
 import "~/styles/base.css";
+import Menu from "~/components/Menu.astro";
 
 // @ts-ignore
 import smartypants from "smartypants";
@@ -47,6 +48,12 @@ const pageTitle = Astro.url.pathname === "/" ? title : `${title} · ${siteName}`
     }
   </head>
   <body>
+    <Menu />
     <slot />
   </body>
 </html>
+
+<style is:global>
+  @import "https://unpkg.com/open-props";
+  @import "https://unpkg.com/open-props/normalize.min.css";
+</style>

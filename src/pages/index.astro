@@ -24,17 +24,15 @@ import Collage from "../assets/collage1.png";
 </BaseLayout>
 
 <style>
-  @import "https://unpkg.com/open-props";
-  @import "https://unpkg.com/open-props/normalize.min.css";
-
-  body {
+  /* body {
     display: flex;
-  }
+  } */
 
   header {
     display: grid;
     align-items: center;
     grid-template-columns: 1fr 1fr;
+    height: 100vh;
     /* background: var(--surface-1); */
   }
 
@@ -88,10 +86,12 @@ import Collage from "../assets/collage1.png";
 
   .promo-art {
     align-self: stretch;
+    height:;
   }
 
   .promo-art > img {
     block-size: 100%;
     object-fit: cover;
+    max-height: 100vh;
   }
 </style>
