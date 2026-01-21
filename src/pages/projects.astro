@@ -2,10 +2,9 @@
 import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "@fancyapps/ui/dist/fancybox/fancybox.css";
-
-const images = import.meta.glob<{ default: ImageMetadata }>(
-  "../images/*.{jpg,jpeg,png,webp}"
-);
+import { getCollection } from "astro:content";
+const assets = await getCollection("assets");
+console.log("assets", assets[0]);
 ---
 
 <BaseLayout
@@ -14,21 +13,22 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 >
   <section class="justified-gallery" id="photoswipe">
     {
-      Object.entries(images).map(async ([_path, image], index) => {
-        const { default: imageData } = await image();
+      assets.map((image, index) => {
+        const { data: imageData } = image;
         return (
           <a
             style={`--width: ${imageData.width}; --height: ${imageData.height};`}
-            href={imageData.src}
+            href={imageData.url}
             target="_blank"
             data-fancybox="gallery"
           >
             <Image
-              format="webp"
-              src={imageData}
+              src={imageData.url}
+              format="png"
               alt=""
               height={400}
-              loading={index < 20 ? "eager" : "lazy"}
+              width={400}
+              loading={index < 10 ? "eager" : "lazy"}
             />
           </a>
         );
@@ -72,6 +72,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
     display: flex;
     flex-wrap: wrap;
     gap: var(--space);
+    padding-top: 10rem;
 
     a {
       flex-grow: calc(var(--width) * (100000 / var(--height)));
