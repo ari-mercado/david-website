@@ -1,0 +1,173 @@
+---
+import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "@fancyapps/ui/dist/fancybox/fancybox.css";
+import { getCollection } from "astro:content";
+const assets = await getCollection("bano_anaheim");
+import ImageGalleryLayout from "../../layouts/ImageGalleryLayout.astro";
+// console.log("assets", assets[0]);
+// import { v2 as cloudinary } from "cloudinary";
+
+// cloudinary.config({
+//   cloud_name: import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME,
+//   api_key: import.meta.env.PUBLIC_CLOUDINARY_API_KEY,
+//   api_secret: import.meta.env.CLOUDINARY_API_SECRET,
+// });
+
+// const { folders: projects } = await cloudinary.api.sub_folders("projects");
+// const projectNames = projects.map((project) => project.name);
+
+const projectData = {};
+var projectNames = [
+  "ashley_pisos_y_bano",
+  "bano_anaheim",
+  // "bano_ashley_bombero",
+  // "cambio_de_carpeta_y_pintura",
+  // "cocina_santa_ana",
+  // "laguna_beach_porche",
+  // "laguna_hills_house_remodel",
+  // "laguna_niguel_remodel",
+  // "mission_viejo_pared",
+  // "pavers",
+  // "pintura_casa_fuera",
+  // "puerta_dana_point",
+];
+const processData = async (projectNames) => {
+  for (const project of projectNames) {
+    const result = await getCollection(project);
+    console.log("project", result);
+  }
+};
+processData(projectNames);
+
+export const getStaticPaths = (() => {
+  var projectNames = [
+    "ashley_pisos_y_bano",
+    "bano_anaheim",
+    // "bano_ashley_bombero",
+    // "cambio_de_carpeta_y_pintura",
+    // "cocina_santa_ana",
+    // "laguna_beach_porche",
+    // "laguna_hills_house_remodel",
+    // "laguna_niguel_remodel",
+    // "mission_viejo_pared",
+    // "pavers",
+    // "pintura_casa_fuera",
+    // "puerta_dana_point",
+  ];
+  return projectNames.map((projectName) => ({
+    params: { project: projectName },
+    props: { projectName },
+  }));
+}) satisfies GetStaticPaths;
+
+const { projectName } = Astro.props;
+---
+
+<ImageGalleryLayout assets={assets}>
+  <h1>{projectName}</h1>
+</ImageGalleryLayout>
+<!-- <BaseLayout
+  title="construction website"
+  description="a regular construction website"
+>
+  <section class="justified-gallery" id="photoswipe">
+    <h1>{projectName}</h1>
+    {
+      assets.map((image, index) => {
+        const { data: imageData } = image;
+        return (
+          <a
+            style={`--width: ${imageData.width}; --height: ${imageData.height};`}
+            href={imageData.url}
+            target="_blank"
+            data-fancybox="gallery"
+          >
+            <Image
+              src={imageData.url}
+              alt=""
+              height={400}
+              width={400}
+              loading={index < 10 ? "eager" : "lazy"}
+            />
+          </a>
+        );
+      })
+    }
+  </section>
+</BaseLayout>
+
+<script>
+  import { Fancybox } from "@fancyapps/ui/dist/fancybox/";
+
+  Fancybox.bind("[data-fancybox]", {
+    theme: "auto",
+    mainStyle: {
+      "--f-button-width": "44px",
+      "--f-button-height": "44px",
+      "--f-button-border-radius": "50%",
+      "--f-toolbar-padding": "16px",
+    },
+    Carousel: {
+      Arrows: false,
+      Toolbar: {
+        display: {
+          left: [],
+          middle: [],
+          right: ["close"],
+        },
+      },
+      transition: "slide",
+    },
+  });
+</script>
+
+<style>
+  .justified-gallery {
+    --padding: max(2.5vw, 12px);
+    --space: max(2.5vw, 12px);
+    --min-height: clamp(200px, 20vw, 400px);
+
+    padding: var(--padding);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space);
+    padding-top: 10rem;
+
+    a {
+      flex-grow: calc(var(--width) * (100000 / var(--height)));
+      flex-basis: calc(var(--min-height) * (var(--width) / var(--height)));
+      aspect-ratio: var(--width) / var(--height);
+      overflow: hidden;
+      opacity: 1;
+      transition: all 0.05s ease-in-out;
+    }
+
+    a img {
+      display: block;
+      object-fit: cover;
+      height: 100%;
+      width: 100%;
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--outline);
+      outline-offset: 2px;
+      transform: scale(1.05);
+      z-index: 1;
+      border-radius: 2px;
+      box-shadow: 0 2px 4px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    a.hidden {
+      transition: opacity 0.4s ease-in-out;
+      opacity: 0;
+    }
+
+    &::after {
+      content: " ";
+      flex-grow: 1000000000;
+    }
+  }
+</style> -->

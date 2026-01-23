@@ -1,0 +1,11 @@
+---
+import { getCollection } from "astro:content";
+import ImageGalleryLayout from "../../layouts/ImageGalleryLayout.astro";
+
+const assets = await getCollection("pavers");
+console.log("assets", assets);
+---
+
+<ImageGalleryLayout assets={assets}>
+  <h1>All projects</h1>
+</ImageGalleryLayout>

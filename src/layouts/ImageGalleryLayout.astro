@@ -1,10 +1,9 @@
 ---
+import BaseLayout from "./BaseLayout.astro";
 import { Image } from "astro:assets";
-import BaseLayout from "../layouts/BaseLayout.astro";
 import "@fancyapps/ui/dist/fancybox/fancybox.css";
-import { getCollection } from "astro:content";
-const assets = await getCollection("assets");
-console.log("assets", assets[0]);
+
+const { assets } = Astro.props;
 ---
 
 <BaseLayout
@@ -12,6 +11,7 @@ console.log("assets", assets[0]);
   description="a regular construction website"
 >
   <section class="justified-gallery" id="photoswipe">
+    <slot />
     {
       assets.map((image, index) => {
         const { data: imageData } = image;
@@ -24,7 +24,6 @@ console.log("assets", assets[0]);
           >
             <Image
               src={imageData.url}
-              format="png"
               alt=""
               height={400}
               width={400}
