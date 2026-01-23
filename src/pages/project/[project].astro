@@ -6,67 +6,21 @@ import "@fancyapps/ui/dist/fancybox/fancybox.css";
 import { getCollection } from "astro:content";
 const assets = await getCollection("bano_anaheim");
 import ImageGalleryLayout from "../../layouts/ImageGalleryLayout.astro";
-// console.log("assets", assets[0]);
-// import { v2 as cloudinary } from "cloudinary";
-
-// cloudinary.config({
-//   cloud_name: import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME,
-//   api_key: import.meta.env.PUBLIC_CLOUDINARY_API_KEY,
-//   api_secret: import.meta.env.CLOUDINARY_API_SECRET,
-// });
-
-// const { folders: projects } = await cloudinary.api.sub_folders("projects");
-// const projectNames = projects.map((project) => project.name);
-
-const projectData = {};
-var projectNames = [
-  "ashley_pisos_y_bano",
-  "bano_anaheim",
-  // "bano_ashley_bombero",
-  // "cambio_de_carpeta_y_pintura",
-  // "cocina_santa_ana",
-  // "laguna_beach_porche",
-  // "laguna_hills_house_remodel",
-  // "laguna_niguel_remodel",
-  // "mission_viejo_pared",
-  // "pavers",
-  // "pintura_casa_fuera",
-  // "puerta_dana_point",
-];
-const processData = async (projectNames) => {
-  for (const project of projectNames) {
-    const result = await getCollection(project);
-    console.log("project", result);
-  }
-};
-processData(projectNames);
+import { projects } from "~/utils/api";
 
 export const getStaticPaths = (() => {
-  var projectNames = [
-    "ashley_pisos_y_bano",
-    "bano_anaheim",
-    // "bano_ashley_bombero",
-    // "cambio_de_carpeta_y_pintura",
-    // "cocina_santa_ana",
-    // "laguna_beach_porche",
-    // "laguna_hills_house_remodel",
-    // "laguna_niguel_remodel",
-    // "mission_viejo_pared",
-    // "pavers",
-    // "pintura_casa_fuera",
-    // "puerta_dana_point",
-  ];
-  return projectNames.map((projectName) => ({
-    params: { project: projectName },
-    props: { projectName },
+  console.log("projects", projects);
+  return projects.map((project) => ({
+    params: { project: project.projectName },
+    props: { ...project },
   }));
 }) satisfies GetStaticPaths;
 
-const { projectName } = Astro.props;
+const { ...project } = Astro.props;
 ---
 
 <ImageGalleryLayout assets={assets}>
-  <h1>{projectName}</h1>
+  <h1>{project.projectName}</h1>
 </ImageGalleryLayout>
 <!-- <BaseLayout
   title="construction website"

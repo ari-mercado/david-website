@@ -3,7 +3,6 @@ import { getCollection } from "astro:content";
 import ImageGalleryLayout from "../../layouts/ImageGalleryLayout.astro";
 
 const assets = await getCollection("pavers");
-console.log("assets", assets);
 ---
 
 <ImageGalleryLayout assets={assets}>
