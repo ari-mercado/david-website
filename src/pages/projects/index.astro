@@ -1,13 +1,13 @@
 ---
-import BaseLayout from "~/layouts/BaseLayout.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
 import ImageGalleryLayout from "../../layouts/ImageGalleryLayout.astro";
-import { getProjectData } from "~/utils/api";
+import ProjectMenu from "../../components/ProjectMenu.astro";
+import { getProjectData } from "../../utils/api";
 
 const [project] = await getProjectData(["pavers"]);
 ---
 
 <BaseLayout title={"projects"}>
-  <ImageGalleryLayout imageData={project.imageData}>
-    <h1>All projects</h1>
-  </ImageGalleryLayout>
+  <ProjectMenu />
+  <ImageGalleryLayout imageData={project.imageData} />
 </BaseLayout>

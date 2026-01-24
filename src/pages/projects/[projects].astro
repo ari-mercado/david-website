@@ -2,12 +2,11 @@
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ImageGalleryLayout from "../../layouts/ImageGalleryLayout.astro";
-import { projects } from "~/utils/api";
+import { projects } from "../../utils/api";
 import ProjectMenu from "../../components/ProjectMenu.astro";
 
 export const getStaticPaths = (() => {
   return projects.map((project) => {
-    // console.log("project", project);
     const { projectName, imageData } = project;
     return {
       params: { projects: projectName },
