@@ -3,38 +3,31 @@ import BaseLayout from "./BaseLayout.astro";
 import { Image } from "astro:assets";
 import "@fancyapps/ui/dist/fancybox/fancybox.css";
 
-const { assets } = Astro.props;
+const { imageData } = Astro.props;
 ---
 
-<BaseLayout
-  title="construction website"
-  description="a regular construction website"
->
-  <section class="justified-gallery" id="photoswipe">
-    <slot />
-    {
-      assets.map((image, index) => {
-        const { data: imageData } = image;
-        return (
-          <a
-            style={`--width: ${imageData.width}; --height: ${imageData.height};`}
-            href={imageData.url}
-            target="_blank"
-            data-fancybox="gallery"
-          >
-            <Image
-              src={imageData.url}
-              alt=""
-              height={400}
-              width={400}
-              loading={index < 10 ? "eager" : "lazy"}
-            />
-          </a>
-        );
-      })
-    }
-  </section>
-</BaseLayout>
+<section class="justified-gallery" id="photoswipe">
+  {
+    imageData.map((image, index) => {
+      return (
+        <a
+          style={`--width: ${image.width}; --height: ${image.height};`}
+          href={image.url}
+          target="_blank"
+          data-fancybox="gallery"
+        >
+          <Image
+            src={image.url}
+            alt=""
+            height={400}
+            width={400}
+            loading={index < 10 ? "eager" : "lazy"}
+          />
+        </a>
+      );
+    })
+  }
+</section>
 
 <script>
   import { Fancybox } from "@fancyapps/ui/dist/fancybox/";

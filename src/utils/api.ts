@@ -12,7 +12,7 @@ const getProjectNames = async () => {
   return projects.map((project) => project.name);
 }
 
-const getProjectData = async (projectNames) => {
+export const getProjectData = async (projectNames) => {
   const projectData = [] as any;
   for (const projectName of projectNames) {
     const result = await getCollection(projectName);

@@ -1,10 +1,13 @@
 ---
-import { getCollection } from "astro:content";
+import BaseLayout from "~/layouts/BaseLayout.astro";
 import ImageGalleryLayout from "../../layouts/ImageGalleryLayout.astro";
+import { getProjectData } from "~/utils/api";
 
-const assets = await getCollection("pavers");
+const [project] = await getProjectData(["pavers"]);
 ---
 
-<ImageGalleryLayout assets={assets}>
-  <h1>All projects</h1>
-</ImageGalleryLayout>
+<BaseLayout title={"projects"}>
+  <ImageGalleryLayout imageData={project.imageData}>
+    <h1>All projects</h1>
+  </ImageGalleryLayout>
+</BaseLayout>
