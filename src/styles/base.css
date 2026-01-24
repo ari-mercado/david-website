@@ -12,4 +12,6 @@ body {
   /* background-color: light-dark(var(--bg), var(--bg-dark)); */
   background-color: var(--gray-2);
   font-family: var(--font);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }

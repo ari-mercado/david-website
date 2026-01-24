@@ -1,8 +1,6 @@
 ---
-import BaseLayout from "./BaseLayout.astro";
 import { Image } from "astro:assets";
 import "@fancyapps/ui/dist/fancybox/fancybox.css";
-
 const { imageData } = Astro.props;
 ---
 
@@ -64,7 +62,7 @@ const { imageData } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space);
-    padding-top: 10rem;
+    /* padding-top: 10rem; */
 
     a {
       flex-grow: calc(var(--width) * (100000 / var(--height)));

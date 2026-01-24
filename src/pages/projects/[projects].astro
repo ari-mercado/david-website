@@ -1,17 +1,16 @@
 ---
 import type { GetStaticPaths } from "astro";
-import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import "@fancyapps/ui/dist/fancybox/fancybox.css";
 import ImageGalleryLayout from "../../layouts/ImageGalleryLayout.astro";
 import { projects } from "~/utils/api";
+import ProjectMenu from "../../components/ProjectMenu.astro";
 
 export const getStaticPaths = (() => {
   return projects.map((project) => {
     // console.log("project", project);
     const { projectName, imageData } = project;
     return {
-      params: { project: projectName },
+      params: { projects: projectName },
       props: { projectName, imageData },
     };
   });
@@ -21,7 +20,7 @@ const { projectName, imageData } = Astro.props;
 ---
 
 <BaseLayout title={projectName}>
-  <h1>{projectName}</h1>
+  <ProjectMenu projectName={projectName} />
   <ImageGalleryLayout imageData={imageData} />
 </BaseLayout>
 

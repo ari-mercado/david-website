@@ -1,0 +1,66 @@
+---
+import { projectNames } from "~/utils/api";
+
+const { projects } = Astro.params;
+
+const { projectName } = Astro.props;
+console.log("projects", projects);
+console.log("projectName", projectName);
+---
+
+<div>
+  <nav>
+    {
+      projectNames.map((projectName) => {
+        return (
+          <a
+            href={`/projects/${projectName}`}
+            class={projects === projectName ? "current" : ""}
+          >
+            {projectName}
+          </a>
+        );
+      })
+    }
+  </nav>
+</div>
+
+<style>
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    padding-top: 10rem;
+  }
+  nav {
+    --_link-bg: white;
+    --_link-text: var(--gray-7);
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+    justify-content: center;
+
+    & > a {
+      background-color: var(--_link-bg);
+      color: var(--_link-text);
+      padding-inline: var(--size-3);
+      padding-block: var(--size-2);
+      border-radius: var(--radius-3);
+      text-decoration: none;
+      outline-offset: 3px;
+      transition:
+        background-color 0.2s var(--ease-3),
+        color 0.2s var(--ease-3);
+
+      &[href]:is(.current, :hover, :focus-visible) {
+        --_link-bg: var(--indigo-5);
+        --_link-text: var(--indigo-0);
+      }
+
+      &:not([href]) {
+        cursor: not-allowed;
+        --_link-bg: transparent;
+      }
+    }
+  }
+</style>

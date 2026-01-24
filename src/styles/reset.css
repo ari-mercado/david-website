@@ -1,4 +1,4 @@
-*,
+/* *,
 *::before,
 *::after {
   box-sizing: border-box;
@@ -48,7 +48,7 @@ h6 {
 
 #root {
   isolation: isolate;
-}
+} */
 
 /* 1. Use a more-intuitive box-sizing model */
 *, *::before, *::after {
