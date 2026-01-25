@@ -1,10 +1,11 @@
 ---
 import "~/styles/reset.css";
 import "~/styles/base.css";
-import Menu from "~/components/Menu.astro";
+import Menu from "~/components/NewMenu.astro";
 
 // @ts-ignore
 import smartypants from "smartypants";
+import NewMenu from "~/components/NewMenu.astro";
 
 const siteName = "Construction";
 
@@ -48,7 +49,7 @@ const pageTitle = Astro.url.pathname === "/" ? title : `${title} · ${siteName}`
     }
   </head>
   <body>
-    <Menu />
+    <NewMenu />
     <slot />
   </body>
 </html>
