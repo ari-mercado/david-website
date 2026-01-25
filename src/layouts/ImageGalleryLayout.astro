@@ -28,7 +28,7 @@ const { imageData } = Astro.props;
 </section>
 
 <script>
-  import { Fancybox } from "@fancyapps/ui/dist/fancybox/";
+  import { Fancybox, Carousel } from "@fancyapps/ui/dist/fancybox/";
 
   Fancybox.bind("[data-fancybox]", {
     theme: "auto",
@@ -37,9 +37,15 @@ const { imageData } = Astro.props;
       "--f-button-height": "44px",
       "--f-button-border-radius": "50%",
       "--f-toolbar-padding": "16px",
+      "--f-button-color": "#ff0000",
+      // "--f-button-bg": "rgba(255, 0, 0, 0.1)",
+      // Carousel
+      "--f-arrow-bg": "rgba(0, 0, 0, 0)",
+      "--f-arrow-hover-bg": "rgba(0, 0, 0, 0.1)",
+      "--f-arrow-color": "#ffffff",
     },
     Carousel: {
-      Arrows: false,
+      Arrows: true,
       Toolbar: {
         display: {
           left: [],
