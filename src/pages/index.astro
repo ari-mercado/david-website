@@ -8,38 +8,47 @@ import Collage from "../assets/collage1.png";
   <header>
     <section class="hero">
       <h1 class="hero-message">
-        <div>Serving ORANGE COUNTY</div>
+        <div>Serving Orange County</div>
         <div>For Over 10 years.</div>
       </h1>
+
       <p class="under-hero">We deliver great results at a great price!</p>
+
       <div class="button-list">
-        <button class="primary">Get Quote</button>
-        <a href="/projects"><button>View Projects</button></a>
+        <button class="primary btn">Get Quote</button>
+        <a href="/projects">
+          <button class="btn">View Projects</button>
+        </a>
       </div>
     </section>
+
     <picture class="promo-art">
-      <Image src={Collage} alt="a random doodle" />
+      <Image src={Collage} alt="Collage showing various completed projects" />
     </picture>
   </header>
 </BaseLayout>
 
 <style>
-  /* body {
-    display: flex;
-  } */
+  @import "open-props/style";
+
+  /* ---------- Layout ---------- */
 
   header {
+    position: relative;
     display: grid;
     align-items: center;
     grid-template-columns: 1fr 1fr;
     height: 100vh;
-    /* background: var(--surface-1); */
   }
 
+  /* ---------- Hero ---------- */
+
   .hero {
-    padding: var(--size-10);
+    padding: var(--size-9);
     display: grid;
     gap: var(--size-5);
+    position: relative;
+    z-index: 1;
   }
 
   .hero-message {
@@ -58,6 +67,8 @@ import Collage from "../assets/collage1.png";
     font-size: var(--font-size-4);
     margin-block-end: var(--size-3);
   }
+
+  /* ---------- Buttons ---------- */
 
   .button-list {
     display: flex;
@@ -84,14 +95,101 @@ import Collage from "../assets/collage1.png";
     background: var(--indigo-7);
   }
 
+  /* ---------- Promo Image (Desktop) ---------- */
+
   .promo-art {
+    position: relative;
     align-self: stretch;
-    height:;
+  }
+
+  /* dark overlay for DESKTOP image */
+  .promo-art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--gray-9) 40%, transparent),
+      color-mix(in oklab, var(--gray-9) 30%, transparent)
+    );
+    z-index: 1;
+    pointer-events: none;
   }
 
   .promo-art > img {
     block-size: 100%;
+    inline-size: 100%;
     object-fit: cover;
     max-height: 100vh;
+  }
+
+  /* ---------- Mobile Background Image ---------- */
+
+  @media (max-width: 1200px) {
+    header {
+      grid-template-columns: 1fr;
+      background-image: url("../assets/collage1.png");
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* mobile overlay on BACKGROUND image */
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--gray-9) 60%, transparent),
+        color-mix(in oklab, var(--gray-9) 30%, transparent)
+      );
+      z-index: 0;
+    }
+
+    .hero {
+      padding-left: 2rem;
+      padding-right: 0;
+    }
+
+    .hero-message {
+      display: flex;
+      flex-direction: column;
+      color: var(--orange-5);
+      line-height: var(--font-lineheight-0);
+      gap: 1rem;
+    }
+
+    /* hide inline image */
+    .promo-art {
+      display: none;
+    }
+
+    .hero {
+      color: white;
+      background-color: rgba(0, 0, 0, 0.4);
+    }
+
+    .under-hero,
+    h1,
+    .hero-message > div:last-child {
+      color: var(--gray-2);
+      line-break: loose;
+    }
+
+    h1 {
+      font-size: var(--font-size-fluid-3);
+    }
+
+    button {
+      font-size: var(--font-size-fluid-1);
+      padding: 1rem 2rem;
+    }
+  }
+
+  /* Small device */
+  @media (max-width: 450px) {
+    button {
+      padding: 1rem 0.5rem;
+    }
   }
 </style>
