@@ -1,0 +1,289 @@
+---
+import { Phone, Mail, MapPin } from "lucide-astro";
+---
+
+<section id="contact" class="contact-section">
+  <div class="container">
+    <!-- Header -->
+    <div class="section-header">
+      <!-- <span class="section-label">Get In Touch</span> -->
+      <h2 class="section-title">Contact Us</h2>
+    </div>
+
+    <div class="contact-grid">
+      <!-- Contact Info -->
+      <div class="contact-info">
+        <!-- <h3 class="contact-subtitle">Let's discuss your project</h3> -->
+        <!-- <p class="contact-text mb-8">
+          Ready to bring your construction project to life? Contact us for a
+          free consultation and quote. We're here to answer any questions.
+        </p> -->
+
+        <div class="contact-items">
+          <!-- Phone -->
+          <div class="contact-item">
+            <div class="icon-wrapper">
+              <Phone size="20" />
+            </div>
+            <div class="contact-details">
+              <p class="contact-label">Phone</p>
+              <a href="tel:+15551234567" class="contact-link">(555) 123-4567</a>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="contact-item">
+            <div class="icon-wrapper">
+              <Mail size="20" />
+            </div>
+            <div class="contact-details">
+              <p class="contact-label">Email</p>
+              <a href="mailto:info@buildcraft.com" class="contact-link"
+                >info@buildcraft.com</a
+              >
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div class="contact-item">
+            <div class="icon-wrapper">
+              <MapPin size="20" />
+            </div>
+            <div class="contact-details">
+              <p class="contact-label">Address</p>
+              <p class="contact-text">
+                123 Construction Ave, Building City, ST 12345
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Form -->
+      <form class="contact-form" on:submit={(e) => e.preventDefault()}>
+        <div class="form-row">
+          <div>
+            <label class="form-label" for="name">Name</label>
+            <input
+              class="form-input"
+              type="text"
+              id="name"
+              placeholder="Your name"
+            />
+          </div>
+          <div>
+            <label class="form-label" for="phone">Phone</label>
+            <input
+              class="form-input"
+              type="tel"
+              id="phone"
+              placeholder="Your phone"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input
+            class="form-input"
+            type="email"
+            id="email"
+            placeholder="your@email.com"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="details">Project Details</label>
+          <textarea
+            class="form-textarea"
+            id="details"
+            placeholder="Tell us about your project..."></textarea>
+        </div>
+
+        <button type="submit" class="form-button">Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  @import "open-props/style";
+
+  /* ---------- Section ---------- */
+  .contact-section {
+    padding: var(--size-12) 0;
+    background-color: var(--gray-0);
+    color: var(--gray-9);
+  }
+
+  .container {
+    /* max-width: var(--size-content-2); */
+    margin: 0 auto;
+    padding: 0 var(--size-5);
+  }
+
+  /* ---------- Header ---------- */
+  .section-header {
+    /* text-align: center; */
+    margin-bottom: var(--size-16);
+  }
+
+  .section-label {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--orange-5);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #f97316;
+  }
+
+  .section-title {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: var(--font-weight-8);
+    color: var(--text-1);
+    font-size: var(--font-size-fluid-3);
+    color: var(--indigo-8);
+    margin-bottom: 3rem;
+  }
+
+  /* ---------- Contact Grid ---------- */
+  .contact-grid {
+    display: grid;
+    gap: var(--size-16);
+  }
+
+  @media (min-width: 1024px) {
+    .contact-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--size-16);
+    }
+  }
+
+  /* ---------- Contact Info ---------- */
+  .contact-info {
+    display: grid;
+    gap: var(--size-5);
+  }
+
+  .contact-subtitle {
+    font-size: var(--font-size-3);
+    font-weight: var(--font-weight-6);
+    color: var(--gray-9);
+    margin-bottom: var(--size-6);
+  }
+
+  .contact-text {
+    color: var(--gray-8);
+    line-height: var(--font-lineheight-1);
+  }
+
+  .contact-items {
+    display: grid;
+    gap: var(--size-6);
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: var(--size-4);
+  }
+
+  .icon-wrapper {
+    width: var(--size-10);
+    height: var(--size-10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(90deg, var(--orange-5), var(--indigo-6));
+    border-radius: var(--radius-1);
+    flex-shrink: 0;
+  }
+
+  .contact-label {
+    font-size: var(--font-size-1);
+    color: var(--gray-8);
+  }
+
+  .contact-link {
+    font-weight: var(--font-weight-6);
+    color: var(--gray-9);
+    text-decoration: none;
+  }
+
+  .contact-link:hover {
+    color: var(--orange-5);
+  }
+
+  /* ---------- Form ---------- */
+  .contact-form {
+    background-color: var(--gray-1);
+    padding: var(--size-8);
+    border-radius: var(--radius-2);
+    display: grid;
+    gap: var(--size-4);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--size-4);
+  }
+
+  @media (min-width: 640px) {
+    .form-row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .form-group {
+    display: grid;
+    gap: var(--size-2);
+  }
+
+  .form-label {
+    font-size: var(--font-size-1);
+    font-weight: var(--font-weight-5);
+  }
+
+  .form-input,
+  .form-textarea {
+    width: 100%;
+    padding: var(--size-3);
+    border: 1px solid var(--gray-4);
+    border-radius: var(--radius-2);
+    font-size: var(--font-size-3);
+    font-family: var(--font-sans);
+    color: var(--gray-9);
+    background-color: var(--gray-0);
+    outline: none;
+  }
+
+  .form-input:focus,
+  .form-textarea:focus {
+    border-color: var(--indigo-6);
+    box-shadow: 0 0 0 3px var(--indigo-3);
+  }
+
+  .form-textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  .form-button {
+    padding: var(--size-3) var(--size-6);
+    font-size: var(--font-size-3);
+    font-weight: var(--font-weight-6);
+    border-radius: var(--radius-2);
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(90deg, var(--orange-5), var(--indigo-6));
+    color: var(--gray-0);
+    width: 100%;
+  }
+
+  .form-button:hover {
+    opacity: 0.9;
+  }
+</style>
