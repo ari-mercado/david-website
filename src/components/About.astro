@@ -1,0 +1,138 @@
+---
+const stats = [
+  { value: "20+", label: "Years Experience" },
+  { value: "500+", label: "Projects Completed" },
+  { value: "98%", label: "Client Satisfaction" },
+  { value: "50+", label: "Team Members" },
+];
+---
+
+<section id="about" class="about-section">
+  <div class="container">
+    <div class="about-grid">
+      <!-- Content -->
+      <div class="about-content">
+        <span class="about-label">About Us</span>
+        <h2 class="about-title">Trusted Builders Since 2004</h2>
+        <p class="about-text mb-6">
+          BuildCraft Construction has been a cornerstone of quality construction
+          in the region for over two decades. We combine traditional
+          craftsmanship with modern techniques to deliver exceptional results on
+          every project.
+        </p>
+        <p class="about-text">
+          Our team of skilled professionals is committed to transparency,
+          safety, and exceeding client expectations. From initial consultation
+          to final walkthrough, we're with you every step of the way.
+        </p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        {
+          stats.map((stat) => (
+            <div class="stat-card" key={stat.label}>
+              <div class="stat-value">{stat.value}</div>
+              <div class="stat-label">{stat.label}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Container ---------- */
+  .about-section {
+    padding: 6rem 0;
+    background-color: #f3f4f6; /* bg-secondary equivalent */
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  /* ---------- Grid ---------- */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .about-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* ---------- Content ---------- */
+  .about-content {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .about-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #f97316; /* text-accent */
+  }
+
+  .about-title {
+    font-family: "Inter", sans-serif; /* font-display */
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #111827; /* text-foreground */
+    margin: 0.5rem 0 1.5rem 0;
+  }
+
+  .about-text {
+    color: #6b7280; /* text-muted-foreground */
+    line-height: 1.75;
+    margin-bottom: 1.5rem;
+  }
+
+  .mb-6 {
+    margin-bottom: 1.5rem;
+  }
+
+  /* ---------- Stats Grid ---------- */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .stat-card {
+    background: rgba(255, 255, 255, 0.2); /* glass effect approximation */
+    backdrop-filter: blur(10px);
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-family: "Inter", sans-serif;
+    font-size: 2.25rem;
+    font-weight: 700;
+    background: linear-gradient(
+      90deg,
+      #f97316,
+      #6366f1
+    ); /* text-gradient-accent */
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #6b7280; /* text-muted-foreground */
+  }
+</style>

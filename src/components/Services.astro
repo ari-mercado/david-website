@@ -1,0 +1,137 @@
+---
+import { Building2, Wrench, HardHat, ClipboardCheck } from "lucide-astro";
+
+const services = [
+  {
+    icon: Building2,
+    title: "Commercial Construction",
+    description:
+      "Full-scale commercial building projects from ground up, including offices, retail spaces, and industrial facilities.",
+  },
+  {
+    icon: HardHat,
+    title: "Residential Building",
+    description:
+      "Custom homes and residential developments built with quality craftsmanship and attention to detail.",
+  },
+  {
+    icon: Wrench,
+    title: "Renovations",
+    description:
+      "Complete renovation services for existing structures, modernizing spaces while preserving their character.",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "Project Management",
+    description:
+      "Expert oversight of construction projects, ensuring on-time delivery and budget compliance.",
+  },
+];
+---
+
+<section id="services" class="services">
+  <div class="services-container">
+    <header class="services-header">
+      <h2 class="services-title">Our Services</h2>
+    </header>
+
+    <div class="services-grid">
+      {
+        services.map((service) => (
+          <article class="service-card">
+            <div class="service-icon">
+              <service.icon size={24} />
+            </div>
+
+            <h3 class="service-title">{service.title}</h3>
+            <p class="service-description">{service.description}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Section */
+  .services {
+    padding-block: var(--size-10);
+    background: var(--surface-1);
+  }
+
+  .services-container {
+    /* max-width: 1200px; */
+    margin-inline: auto;
+    padding-inline: var(--size-6);
+  }
+
+  /* Header */
+  .services-header {
+    /* text-align: center; */
+    margin-bottom: var(--size-9);
+  }
+
+  .services-title {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: var(--font-weight-8);
+    color: var(--text-1);
+    font-size: var(--font-size-fluid-3);
+    color: var(--indigo-8);
+  }
+
+  /* Grid */
+  .services-grid {
+    display: grid;
+    gap: var(--size-6);
+  }
+
+  @media (min-width: 768px) {
+    .services-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .services-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* Card */
+  .service-card {
+    padding: var(--size-6);
+    border-radius: var(--radius-3);
+    background: color-mix(in oklab, var(--surface-2), transparent 15%);
+    border: 1px solid var(--surface-3);
+    box-shadow: var(--shadow-2);
+    transition:
+      box-shadow var(--time-2) var(--ease-out-3),
+      border-color var(--time-2) var(--ease-out-3);
+  }
+
+  /* Icon */
+  .service-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-2);
+    display: grid;
+    place-items: center;
+    margin-bottom: var(--size-4);
+    background: linear-gradient(135deg, var(--accent-5), var(--accent-7));
+    color: var(--accent-0);
+  }
+
+  /* Text */
+  .service-title {
+    font-size: var(--font-size-3);
+    font-weight: var(--font-weight-7);
+    color: var(--text-1);
+    margin-bottom: var(--size-2);
+  }
+
+  .service-description {
+    font-size: var(--font-size-1);
+    color: var(--text-2);
+    line-height: var(--font-lineheight-3);
+  }
+</style>
