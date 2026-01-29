@@ -53,6 +53,7 @@ const services = [
 </section>
 
 <style>
+  @import "https://unpkg.com/open-props/masks.corner-cuts.min.css";
   /* Section */
   .services {
     padding: 6rem 0;
@@ -62,11 +63,19 @@ const services = [
   .services-container {
     margin: 0 auto;
     padding: 0 2rem;
+    background-image: url("../assets/baseboard-worker.png");
+    background-position: left center;
+    background-size: cover;
+    background-attachment: fixed;
   }
 
   @media (min-width: 768px) {
     .services-container {
       margin-inline: 7rem;
+      padding-block: 5rem;
+      background-position: center right;
+      background-size: 50%;
+      background-attachment: fixed;
     }
   }
 
@@ -104,24 +113,25 @@ const services = [
 
   /* Card */
   .service-card {
-    padding: var(--size-6);
+    padding: var(--size-8) var(--size-6);
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
     border-radius: var(--radius-3);
     background: color-mix(in oklab, var(--surface-2), transparent 15%);
     border: 1px solid var(--surface-3);
     box-shadow: var(--shadow-2);
-    transition:
-      box-shadow var(--time-2) var(--ease-out-3),
-      border-color var(--time-2) var(--ease-out-3);
+    -webkit-mask: var(--mask-corner-cut-circles-1);
   }
 
   /* Icon */
   .service-icon {
-    width: 48px;
-    height: 48px;
+    height: 20px;
+    width: 20px;
     border-radius: var(--radius-2);
     display: grid;
     place-items: center;
-    margin-bottom: var(--size-4);
+    margin-bottom: var(--size-5);
     background: linear-gradient(135deg, var(--accent-5), var(--accent-7));
     color: var(--accent-0);
   }

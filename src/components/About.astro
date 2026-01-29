@@ -1,9 +1,11 @@
 ---
+import Worker from "../assets/cropped-worker.png";
+import { Image } from "astro:assets";
 const stats = [
-  { value: "20+", label: "Years Experience" },
+  { value: "10+", label: "Years Experience" },
   { value: "500+", label: "Projects Completed" },
   { value: "98%", label: "Client Satisfaction" },
-  { value: "50+", label: "Team Members" },
+  { value: "5+", label: "Team Members" },
 ];
 ---
 
@@ -13,12 +15,12 @@ const stats = [
       <!-- Content -->
       <div class="about-content">
         <span class="about-label">About Us</span>
-        <h2 class="about-title">Trusted Builders Since 2004</h2>
+        <h2 class="about-title">Trusted Since 2018</h2>
         <p class="about-text mb-6">
-          BuildCraft Construction has been a cornerstone of quality construction
-          in the region for over two decades. We combine traditional
-          craftsmanship with modern techniques to deliver exceptional results on
-          every project.
+          Datox Construction has been a cornerstone of quality construction in
+          the region for over two decades. We combine traditional craftsmanship
+          with modern techniques to deliver exceptional results on every
+          project.
         </p>
         <p class="about-text">
           Our team of skilled professionals is committed to transparency,
@@ -31,7 +33,7 @@ const stats = [
       <div class="stats-grid">
         {
           stats.map((stat) => (
-            <div class="stat-card" key={stat.label}>
+            <div class="stat-card">
               <div class="stat-value">{stat.value}</div>
               <div class="stat-label">{stat.label}</div>
             </div>
@@ -43,6 +45,10 @@ const stats = [
 </section>
 
 <style>
+  /* @import "open-props/masks/corner-cuts";
+  @import "open-props/src/props.masks.corner-cuts.css";
+  @import "open-props/masks.corner-cuts.min.css"; */
+  @import "https://unpkg.com/open-props/masks.corner-cuts.min.css";
   /* ---------- Container ---------- */
   .about-section {
     padding: 6rem 0;
@@ -53,11 +59,19 @@ const stats = [
     /* max-width: 1200px; */
     margin: 0 auto;
     padding: 0 2rem;
+    background-image: url("../assets/cropped-worker.png");
+    background-position: left center;
+    background-size: cover;
+    background-attachment: fixed;
   }
 
   @media (min-width: 768px) {
     .container {
       margin-inline: 7rem;
+      padding-block: 7rem;
+      background-position: right center;
+      background-size: 50%;
+      background-attachment: fixed;
     }
   }
 
@@ -95,12 +109,16 @@ const stats = [
     font-weight: 700;
     color: #111827; /* text-foreground */
     margin: 0.5rem 0 1.5rem 0;
+    background: rgba(255, 255, 255, 0.5); /* glass effect approximation */
   }
 
   .about-text {
-    color: #6b7280; /* text-muted-foreground */
+    /* color: #6b7280; text-muted-foreground */
+    color: var(--gray-8);
     line-height: 1.75;
     margin-bottom: 1.5rem;
+    background: rgba(255, 255, 255, 0.5); /* glass effect approximation */
+    backdrop-filter: blur(10px);
   }
 
   .mb-6 {
@@ -120,6 +138,8 @@ const stats = [
     border-radius: 0.5rem;
     padding: 1.5rem;
     text-align: center;
+    border: 1px solid var(--gray-5);
+    /* -webkit-mask: var(--mask-corner-cut-circles-2); */
   }
 
   .stat-value {

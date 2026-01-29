@@ -107,6 +107,7 @@ import { Phone, Mail, MapPin } from "lucide-astro";
 </section>
 
 <style>
+  @import "https://unpkg.com/open-props/masks.corner-cuts.min.css";
   /* ---------- Section ---------- */
   .contact-section {
     padding: 6rem 0;
@@ -184,8 +185,16 @@ import { Phone, Mail, MapPin } from "lucide-astro";
   }
 
   .contact-items {
-    display: grid;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
     gap: var(--size-6);
+    margin-bottom: 4rem;
+  }
+  @media (min-width: 768px) {
+    .contact-items {
+      margin-bottom: 0;
+    }
   }
 
   .contact-item {
@@ -203,6 +212,7 @@ import { Phone, Mail, MapPin } from "lucide-astro";
     background: linear-gradient(90deg, var(--orange-5), var(--indigo-6));
     border-radius: var(--radius-1);
     flex-shrink: 0;
+    -webkit-mask: var(--mask-corner-cut-circles-1);
   }
 
   .contact-label {
@@ -223,10 +233,15 @@ import { Phone, Mail, MapPin } from "lucide-astro";
   /* ---------- Form ---------- */
   .contact-form {
     background-color: var(--gray-1);
-    padding: var(--size-8);
+    padding: var(--size-8) 2rem;
     border-radius: var(--radius-2);
     display: grid;
     gap: var(--size-4);
+  }
+  @media (min-width: 768px) {
+    .contact-form {
+      padding: var(--size-8);
+    }
   }
 
   .form-row {
