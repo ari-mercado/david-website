@@ -11,7 +11,7 @@
 
       <!-- Links -->
       <nav class="footer-nav">
-        <a href="#services" class="footer-link">Services</a>
+        <a href="/projects" class="footer-link">Projects</a>
         <a href="#about" class="footer-link">About</a>
         <a href="#contact" class="footer-link">Contact</a>
       </nav>
@@ -26,14 +26,21 @@
   /* ---------- Footer ---------- */
   .footer {
     padding: var(--size-6) 0;
-    background-color: var(--indigo-9); /* bg-primary */
-    color: var(--gray-0); /* text-primary-foreground */
+    background-color: var(--gray-1);
+    color: var(--gray-9); /* text-primary-foreground */
   }
 
   .container {
     /* max-width: var(--size-content-2); */
     margin: 0 auto;
     padding: 0 var(--size-5);
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      margin-inline: 8rem;
+      padding-block: 2rem;
+    }
   }
 
   /* ---------- Grid / Flex ---------- */
@@ -80,7 +87,7 @@
     font-weight: var(--font-weight-6);
     font-size: var(--font-size-4);
     letter-spacing: 0.025em; /* tracking-tight approximation */
-    color: var(--gray-0);
+    color: var(--indigo-8);
   }
 
   /* ---------- Nav Links ---------- */
