@@ -109,7 +109,7 @@ import { Phone, Mail, MapPin } from "lucide-astro";
 <style>
   /* ---------- Section ---------- */
   .contact-section {
-    padding: var(--size-12) 0;
+    padding: 6rem 0;
     background-color: var(--gray-0);
     color: var(--gray-9);
   }
@@ -117,7 +117,13 @@ import { Phone, Mail, MapPin } from "lucide-astro";
   .container {
     /* max-width: var(--size-content-2); */
     margin: 0 auto;
-    padding: 0 var(--size-5);
+    padding: 0 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      margin-inline: 7rem;
+    }
   }
 
   /* ---------- Header ---------- */

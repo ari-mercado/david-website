@@ -55,14 +55,19 @@ const services = [
 <style>
   /* Section */
   .services {
-    padding-block: var(--size-10);
+    padding: 6rem 0;
     background: var(--surface-1);
   }
 
   .services-container {
-    /* max-width: 1200px; */
-    margin-inline: auto;
-    padding-inline: var(--size-6);
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .services-container {
+      margin-inline: 7rem;
+    }
   }
 
   /* Header */
