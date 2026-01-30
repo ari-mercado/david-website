@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import { Image } from "astro:assets";
+import { CircleArrowDown } from "lucide-astro";
 import Collage from "../assets/collage1.png";
 import Services from "~/components/Services.astro";
 import About from "~/components/About.astro";
@@ -16,7 +17,7 @@ import Footer from "~/components/Footer.astro";
         <div>For Over 10 years.</div>
       </h1>
 
-      <p class="under-hero">We deliver great results at a great price!</p>
+      <!-- <p class="under-hero">We deliver great results at a great price!</p> -->
 
       <div class="button-list">
         <button class="primary btn">Get Quote</button>
@@ -29,6 +30,7 @@ import Footer from "~/components/Footer.astro";
     <picture class="promo-art">
       <Image src={Collage} alt="Collage showing various completed projects" />
     </picture>
+    <CircleArrowDown class="down" size={50} />
   </header>
   <Services />
   <About client:idle />
@@ -37,7 +39,20 @@ import Footer from "~/components/Footer.astro";
 </BaseLayout>
 
 <style>
-  /* @import "open-props/style"; */
+  .down {
+    position: absolute;
+    bottom: 20px;
+    left: 45%;
+    color: var(--gray-2);
+    animation: var(--animation-bounce);
+  }
+
+  @media (min-width: 1350px) {
+    .down {
+      left: 25%;
+      color: var(--gray-8);
+    }
+  }
 
   /* ---------- Layout ---------- */
 
@@ -70,11 +85,11 @@ import Footer from "~/components/Footer.astro";
     color: var(--indigo-7);
   }
 
-  .under-hero {
+  /* .under-hero {
     color: var(--gray-8);
     font-size: var(--font-size-4);
     margin-block-end: var(--size-3);
-  }
+  } */
 
   /* ---------- Buttons ---------- */
 
@@ -175,7 +190,13 @@ import Footer from "~/components/Footer.astro";
 
     .hero {
       color: white;
-      background-color: rgba(0, 0, 0, 0.4);
+      background: linear-gradient(
+        to right,
+        color-mix(in oklab, var(--gray-9) 10%, transparent),
+        color-mix(in oklab, var(--gray-9) 50%, transparent)
+      );
+      /* background: rgba(255, 255, 255, 0.2); */
+      backdrop-filter: blur(2px);
     }
 
     .under-hero,
