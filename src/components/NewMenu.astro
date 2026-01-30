@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import InstagramWhiteIcon from "../assets/InstagramWhiteIcon.png";
 const navLinks = [
   { name: "Projects", href: "/projects" },
   { name: "About", href: "/projects" },
@@ -26,6 +28,13 @@ const navLinks = [
             </a>
           ))
         }
+        <Image
+          src={InstagramWhiteIcon}
+          alt="Instagram"
+          width="40"
+          height="40"
+          class="instagram-desktop"
+        />
         <!-- <a href="#quote" class="btn btn-sm">Get a Quote</a> -->
       </nav>
 
@@ -125,6 +134,7 @@ const navLinks = [
     display: none;
     align-items: center;
     gap: var(--size-7);
+    flex: 1;
   }
 
   .nav-link {
@@ -137,6 +147,11 @@ const navLinks = [
 
   .nav-link:hover {
     color: var(--text-1);
+  }
+
+  /* ----- InstaGram Desktop ------- */
+  .instagram-desktop {
+    margin-left: auto;
   }
 
   /* ---------- Button ---------- */
