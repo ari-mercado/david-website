@@ -54,10 +54,12 @@ const services = [
 
 <style>
   @import "https://unpkg.com/open-props/masks.corner-cuts.min.css";
+  @import "https://unpkg.com/open-props/masks.edges.min.css";
   /* Section */
   .services {
     padding: 6rem 0;
     background: var(--surface-1);
+    background-color: var(--gray-9);
   }
 
   .services-container {
@@ -90,7 +92,7 @@ const services = [
     font-weight: var(--font-weight-8);
     color: var(--text-1);
     font-size: var(--font-size-fluid-3);
-    color: var(--indigo-8);
+    color: var(--gray-2);
   }
 
   /* Grid */
@@ -117,15 +119,25 @@ const services = [
     display: flex;
     justify-content: center;
     flex-direction: column;
+    gap: 1rem;
+    height: 15rem;
     border-radius: var(--radius-3);
     background: color-mix(in oklab, var(--surface-2), transparent 15%);
     border: 1px solid var(--surface-3);
     box-shadow: var(--shadow-2);
+    /* -webkit-mask: var(--mask-corner-cut-circles-1); */
     -webkit-mask: var(--mask-corner-cut-circles-1);
   }
 
+  @media (min-width: 1024px) {
+    .service-card {
+      height: 25rem;
+      gap: 1.5rem;
+    }
+  }
+
   /* Icon */
-  .service-icon {
+  /* .service-icon {
     height: 20px;
     width: 20px;
     border-radius: var(--radius-2);
@@ -134,6 +146,18 @@ const services = [
     margin-bottom: var(--size-5);
     background: linear-gradient(135deg, var(--accent-5), var(--accent-7));
     color: var(--accent-0);
+  } */
+  .service-icon {
+    width: var(--size-8);
+    height: var(--size-8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(90deg, var(--orange-5), var(--indigo-6));
+    border-radius: var(--radius-1);
+    flex-shrink: 0;
+    /* -webkit-mask: var(--mask-edge-zig-zag-bottom); */
+    /* -webkit-mask: var(--mask-corner-cut-circle-1); */
   }
 
   /* Text */

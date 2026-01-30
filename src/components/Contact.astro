@@ -39,7 +39,7 @@ import { Phone, Mail, MapPin } from "lucide-astro";
             <div class="contact-details">
               <p class="contact-label">Email</p>
               <a href="mailto:info@buildcraft.com" class="contact-link"
-                >info@buildcraft.com</a
+                >contact.david.website@gmail.com</a
               >
             </div>
           </div>
@@ -52,7 +52,7 @@ import { Phone, Mail, MapPin } from "lucide-astro";
             <div class="contact-details">
               <p class="contact-label">Address</p>
               <p class="contact-text">
-                123 Construction Ave, Building City, ST 12345
+                123 Construction Ave, Orange County 96293
               </p>
             </div>
           </div>
@@ -113,6 +113,7 @@ import { Phone, Mail, MapPin } from "lucide-astro";
     padding: 6rem 0;
     background-color: var(--gray-0);
     color: var(--gray-9);
+    background-color: var(--gray-8);
   }
 
   .container {
@@ -147,10 +148,10 @@ import { Phone, Mail, MapPin } from "lucide-astro";
   .section-title {
     font-size: clamp(1.75rem, 4vw, 2.5rem);
     font-weight: var(--font-weight-8);
-    color: var(--text-1);
     font-size: var(--font-size-fluid-3);
-    color: var(--indigo-8);
+    color: var(--gray-2);
     margin-bottom: 3rem;
+    /* color: var(--gray-2); */
   }
 
   /* ---------- Contact Grid ---------- */
@@ -170,6 +171,7 @@ import { Phone, Mail, MapPin } from "lucide-astro";
   .contact-info {
     display: grid;
     gap: var(--size-5);
+    color: var(--gray-2);
   }
 
   .contact-subtitle {
@@ -182,6 +184,7 @@ import { Phone, Mail, MapPin } from "lucide-astro";
   .contact-text {
     color: var(--gray-8);
     line-height: var(--font-lineheight-1);
+    color: var(--gray-2);
   }
 
   .contact-items {
@@ -190,6 +193,7 @@ import { Phone, Mail, MapPin } from "lucide-astro";
     justify-content: space-around;
     gap: var(--size-6);
     margin-bottom: 4rem;
+    color: var(--gray-2);
   }
   @media (min-width: 768px) {
     .contact-items {
@@ -216,14 +220,17 @@ import { Phone, Mail, MapPin } from "lucide-astro";
   }
 
   .contact-label {
-    font-size: var(--font-size-1);
-    color: var(--gray-8);
+    font-size: var(--font-size-2);
+    color: var(--gray-2);
   }
 
-  .contact-link {
+  .contact-link,
+  .contact-text {
     font-weight: var(--font-weight-6);
-    color: var(--gray-9);
+    color: var(--gray-8);
+    font-size: var(--font-size-2);
     text-decoration: none;
+    color: var(--gray-2);
   }
 
   .contact-link:hover {
@@ -232,11 +239,12 @@ import { Phone, Mail, MapPin } from "lucide-astro";
 
   /* ---------- Form ---------- */
   .contact-form {
-    background-color: var(--gray-1);
+    background-color: var(--gray-2);
     padding: var(--size-8) 2rem;
     border-radius: var(--radius-2);
     display: grid;
     gap: var(--size-4);
+    -webkit-mask: var(--mask-edge-zig-zag-bottom);
   }
   @media (min-width: 768px) {
     .contact-form {
