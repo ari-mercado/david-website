@@ -41,7 +41,7 @@ import Footer from "~/components/Footer.astro";
 <style>
   .down {
     position: absolute;
-    bottom: 20px;
+    bottom: 25px;
     left: 45%;
     color: var(--gray-2);
     animation: var(--animation-bounce);
@@ -76,7 +76,7 @@ import Footer from "~/components/Footer.astro";
 
   .hero-message {
     display: grid;
-    grid-template-columns: max-content;
+    /* grid-template-columns: max-content; */
     color: var(--orange-5);
     line-height: var(--font-lineheight-0);
   }
@@ -173,6 +173,8 @@ import Footer from "~/components/Footer.astro";
     .hero {
       padding-left: 2rem;
       padding-right: 0;
+      padding-top: 1rem;
+      padding-bottom: 1rem;
     }
 
     .hero-message {
@@ -217,9 +219,9 @@ import Footer from "~/components/Footer.astro";
   }
 
   /* Small device */
-  @media (max-width: 450px) {
+  @media (max-width: 420px) {
     button {
-      padding: 1rem 0.5rem;
+      padding: 1rem 1rem;
     }
   }
 </style>
