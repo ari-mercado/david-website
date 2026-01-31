@@ -28,34 +28,52 @@ const { imageData } = Astro.props;
 </section>
 
 <script>
-  import { Fancybox, Carousel } from "@fancyapps/ui/dist/fancybox/";
+  import { Fancybox } from "@fancyapps/ui";
 
-  Fancybox.bind("[data-fancybox]", {
-    theme: "auto",
-    mainStyle: {
-      "--f-button-width": "44px",
-      "--f-button-height": "44px",
-      "--f-button-border-radius": "50%",
-      "--f-toolbar-padding": "16px",
-      "--f-button-color": "#ff0000",
-      // "--f-button-bg": "rgba(255, 0, 0, 0.1)",
-      // Carousel
-      "--f-arrow-bg": "rgba(0, 0, 0, 0)",
-      "--f-arrow-hover-bg": "rgba(0, 0, 0, 0.1)",
-      "--f-arrow-color": "#ffffff",
-    },
-    Carousel: {
-      Arrows: true,
-      Toolbar: {
-        display: {
-          left: [],
-          middle: [],
-          right: ["close"],
-        },
+  function setupFancybox() {
+    // 1. Remove previous bindings to prevent "stacking" event listeners
+    // which can freeze the UI or stop images from opening.
+    Fancybox.unbind("[data-fancybox]");
+
+    // 2. Clear any lingering instances from the previous page
+    Fancybox.close();
+
+    // 3. Re-bind to the current DOM elements
+    Fancybox.bind("[data-fancybox]", {
+      // Your exact custom configuration
+      theme: "auto",
+      mainStyle: {
+        "--f-button-width": "44px",
+        "--f-button-height": "44px",
+        "--f-button-border-radius": "50%",
+        "--f-toolbar-padding": "16px",
+        "--f-button-color": "#ff0000",
+        "--f-arrow-bg": "rgba(0, 0, 0, 0)",
+        "--f-arrow-hover-bg": "rgba(0, 0, 0, 0.1)",
+        "--f-arrow-color": "#ffffff",
       },
-      transition: "slide",
-    },
-  });
+      Carousel: {
+        Arrows: true,
+        Toolbar: {
+          display: {
+            left: [],
+            middle: [],
+            right: ["close"],
+          },
+        },
+        transition: "slide",
+      },
+    });
+  }
+
+  // Handle the initial load
+  setupFancybox();
+
+  // Handle subsequent navigations with ClientRouter
+  document.addEventListener("astro:page-load", setupFancybox);
+
+  // OPTIONAL: If you still see issues, add a small delay to ensure the DOM is ready
+  // document.addEventListener("astro:page-load", () => setTimeout(setupFancybox, 0));
 </script>
 
 <style>
