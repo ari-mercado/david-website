@@ -69,9 +69,33 @@ const navLinks = [
   const toggle = document.querySelector("[data-menu-toggle]");
   const menu = document.querySelector("[data-menu]");
 
-  toggle.addEventListener("click", () => {
+  const closeMenu = () => {
+    menu.removeAttribute("data-open");
+    toggle.removeAttribute("data-open");
+  };
+
+  toggle.addEventListener("click", (e) => {
+    e.stopPropagation(); // prevent immediate close
     menu.toggleAttribute("data-open");
     toggle.toggleAttribute("data-open");
+  });
+
+  // Close when clicking outside
+  document.addEventListener("click", (e) => {
+    if (
+      menu.hasAttribute("data-open") &&
+      !menu.contains(e.target) &&
+      !toggle.contains(e.target)
+    ) {
+      closeMenu();
+    }
+  });
+
+  // Close when scrolling
+  window.addEventListener("scroll", () => {
+    if (menu.hasAttribute("data-open")) {
+      closeMenu();
+    }
   });
 </script>
 
@@ -126,6 +150,7 @@ const navLinks = [
     font-weight: var(--font-weight-6);
     font-size: var(--font-size-3);
     letter-spacing: -0.02em;
+    color: var(--gray-2);
   }
 
   /* ---------- Desktop Nav ---------- */
@@ -185,7 +210,7 @@ const navLinks = [
   .icon {
     width: 24px;
     height: 24px;
-    stroke: currentColor;
+    stroke: white;
     stroke-width: 2;
     fill: none;
   }
@@ -200,14 +225,16 @@ const navLinks = [
 
   .menu-toggle[data-open] .icon-close {
     display: block;
+    color: white;
   }
 
   .nav-mobile {
     display: none;
     position: absolute;
     inset: 4rem 0 auto 0;
-    backdrop-filter: blur(12px);
-    background: color-mix(in oklab, var(--surface-1), transparent 25%);
+    backdrop-filter: blur(20px);
+    /* background: color-mix(in oklab, var(--surface-1), transparent 25%); */
+    background: rgba(0, 0, 0, 0.7);
     animation: var(--animation-fade-in);
   }
 
@@ -228,11 +255,12 @@ const navLinks = [
     color: var(--text-1);
     text-decoration: none;
     padding-block: var(--size-2);
+    color: white;
   }
 
   /* ---------- Responsive ---------- */
 
-  @media (min-width: 768px) {
+  @media (min-width: 1350px) {
     .container {
       padding-inline: var(--size-9);
     }
@@ -242,6 +270,9 @@ const navLinks = [
 
     .logo {
       margin-right: var(--size-10);
+    }
+    .logo-text {
+      color: var(--gray-8);
     }
 
     .nav-desktop {
