@@ -1,17 +1,15 @@
 ---
 import { Image } from "astro:assets";
-import { CircleArrowDown } from "lucide-astro";
 import Collage from "../assets/collage1.png";
 ---
 
-<header id="header">
+<div class="header" id="header">
+  <!-- Hero content -->
   <section class="hero">
     <h1 class="hero-message">
       <div>Serving Orange County</div>
       <div>For Over 10 years.</div>
     </h1>
-
-    <!-- <p class="under-hero">We deliver great results at a great price!</p> -->
 
     <div class="button-list">
       <button class="primary btn">Get Quote</button>
@@ -21,36 +19,48 @@ import Collage from "../assets/collage1.png";
     </div>
   </section>
 
+  <!-- Shared hero image (desktop + mobile) -->
   <picture class="promo-art">
-    <Image src={Collage} alt="Collage showing various completed projects" />
+    <Image
+      src={Collage}
+      alt="Collage showing various completed projects"
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+      sizes="(max-width: 1350px) 100vw, 50vw"
+      class="hero-img"
+    />
   </picture>
-  <CircleArrowDown class="down" size={50} />
-</header>
+
+  <!-- Inline SVG (no JS cost) -->
+  <svg
+    class="down"
+    viewBox="0 0 24 24"
+    width="50"
+    height="50"
+    aria-hidden="true"
+  >
+    <path
+      d="M12 5v14m0 0l7-7m-7 7l-7-7"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"></path>
+  </svg>
+</div>
 
 <style>
-  .down {
-    position: absolute;
-    bottom: 25px;
-    left: 45%;
-    color: var(--gray-2);
-    animation: var(--animation-bounce);
-  }
-
-  @media (min-width: 1350px) {
-    .down {
-      left: 25%;
-      color: var(--gray-8);
-    }
-  }
-
   /* ---------- Layout ---------- */
 
-  header {
+  .header {
     position: relative;
     display: grid;
     align-items: center;
     grid-template-columns: 1fr 1fr;
-    height: 100vh;
+    min-height: 100vh;
+    min-height: 100svh; /* stable mobile viewport */
+    overflow: hidden;
   }
 
   /* ---------- Hero ---------- */
@@ -60,12 +70,11 @@ import Collage from "../assets/collage1.png";
     display: grid;
     gap: var(--size-5);
     position: relative;
-    z-index: 1;
+    z-index: 2;
   }
 
   .hero-message {
     display: grid;
-    /* grid-template-columns: max-content; */
     color: var(--orange-5);
     line-height: var(--font-lineheight-0);
   }
@@ -73,12 +82,6 @@ import Collage from "../assets/collage1.png";
   .hero-message > div:last-child {
     color: var(--indigo-7);
   }
-
-  /* .under-hero {
-    color: var(--gray-8);
-    font-size: var(--font-size-4);
-    margin-block-end: var(--size-3);
-  } */
 
   /* ---------- Buttons ---------- */
 
@@ -91,15 +94,13 @@ import Collage from "../assets/collage1.png";
     background: white;
     color: var(--indigo-8);
     font-size: var(--font-size-3);
-    padding-inline: var(--size-8);
-    padding-block: var(--size-3);
+    padding: var(--size-3) var(--size-8);
     border-radius: var(--radius-2);
     box-shadow: var(--shadow-2);
   }
 
   button.primary {
     background: var(--indigo-8);
-    text-shadow: 0 1px 0 var(--indigo-9);
     color: white;
   }
 
@@ -107,94 +108,74 @@ import Collage from "../assets/collage1.png";
     background: var(--indigo-7);
   }
 
-  /* ---------- Promo Image (Desktop) ---------- */
+  /* ---------- Image ---------- */
 
   .promo-art {
     position: relative;
     align-self: stretch;
   }
 
-  /* dark overlay for DESKTOP image */
+  .hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* dark overlay */
   .promo-art::before {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(
       to bottom,
-      color-mix(in oklab, var(--gray-9) 20%, transparent),
-      color-mix(in oklab, var(--gray-9) 30%, transparent)
+      rgba(0, 0, 0, 0.2),
+      rgba(0, 0, 0, 0.3)
     );
     z-index: 1;
     pointer-events: none;
   }
 
-  .promo-art > img {
-    block-size: 100%;
-    inline-size: 100%;
-    object-fit: cover;
-    max-height: 100vh;
+  /* ---------- Arrow ---------- */
+
+  .down {
+    position: absolute;
+    bottom: 25px;
+    left: 45%;
+    color: var(--gray-2);
+    animation: bounce 1.5s infinite;
+    animation-delay: 800ms;
+    z-index: 2;
   }
 
-  /* ---------- Mobile Background Image ---------- */
+  @keyframes bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(8px);
+    }
+  }
+
+  /* ---------- Mobile ---------- */
 
   @media (max-width: 1350px) {
-    header {
+    .header {
       grid-template-columns: 1fr;
-      background-image: url("../assets/collage1.png");
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
     }
 
-    /* mobile overlay on BACKGROUND image */
-    header::before {
-      content: "";
+    .promo-art {
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        to bottom,
-        color-mix(in oklab, var(--gray-9) 60%, transparent),
-        color-mix(in oklab, var(--gray-9) 30%, transparent)
-      );
       z-index: 0;
     }
 
-    .hero {
-      padding-left: 2rem;
-      padding-right: 0;
-      padding-top: 1rem;
-      padding-bottom: 1rem;
-    }
-
-    .hero-message {
-      display: flex;
-      flex-direction: column;
-      color: var(--orange-5);
-      line-height: var(--font-lineheight-0);
-      gap: 1rem;
-    }
-
-    /* hide inline image */
-    .promo-art {
-      display: none;
+    .hero-img {
+      filter: brightness(0.4);
     }
 
     .hero {
-      color: white;
-      background: linear-gradient(
-        to right,
-        color-mix(in oklab, var(--gray-9) 10%, transparent),
-        color-mix(in oklab, var(--gray-9) 50%, transparent)
-      );
-      /* background: rgba(255, 255, 255, 0.2); */
-      backdrop-filter: blur(2px);
-    }
-
-    .under-hero,
-    h1,
-    .hero-message > div:last-child {
-      color: var(--gray-2);
-      line-break: loose;
+      padding: 2rem;
     }
 
     h1 {
@@ -207,10 +188,9 @@ import Collage from "../assets/collage1.png";
     }
   }
 
-  /* Small device */
   @media (max-width: 420px) {
     button {
-      padding: 1rem 1rem;
+      padding: 1rem;
     }
   }
 </style>
