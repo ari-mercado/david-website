@@ -1,5 +1,12 @@
+/* LOCAL Open Props (no CDN) */
+@import "open-props/open-props.min.css";
+@import "open-props/normalize.min.css";
+
+/* LOCAL masks you use */
+@import "open-props/masks.corner-cuts.min.css";
+@import "open-props/masks.edges.min.css";
+
 :root {
-  /* color-scheme: light dark; */
   --bg: #ffffff;
   --bg-dark: #000000;
   --outline: #ffffff;
@@ -9,7 +16,6 @@
 }
 
 body {
-  /* background-color: light-dark(var(--bg), var(--bg-dark)); */
   background-color: var(--gray-2);
   font-family: var(--font);
   overflow-wrap: break-word;

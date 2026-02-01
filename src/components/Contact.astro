@@ -38,8 +38,9 @@ import { Phone, Mail, MapPin } from "lucide-astro";
             </div>
             <div class="contact-details">
               <p class="contact-label">Email</p>
-              <a href="mailto:info@buildcraft.com" class="contact-link"
-                >contact.david.website <br />@gmail.com</a
+              <a
+                href="mailto:contact.david.website@gmail.com"
+                class="contact-link">contact.david.website@gmail.com</a
               >
             </div>
           </div>
@@ -107,7 +108,12 @@ import { Phone, Mail, MapPin } from "lucide-astro";
 </section>
 
 <style>
-  @import "https://unpkg.com/open-props/masks.corner-cuts.min.css";
+  /* Optional, helps first paint if Contact is below the fold.
+     Remove if you see any weirdness in Safari. */
+  #contact {
+    content-visibility: auto;
+    contain-intrinsic-size: 900px;
+  }
   /* ---------- Section ---------- */
   .contact-section {
     padding: 6rem 0;

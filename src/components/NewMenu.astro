@@ -24,7 +24,7 @@ const navLinks = [
       <nav class="nav-desktop">
         {
           navLinks.map((link) => (
-            <a href={link.href} class="nav-link">
+            <a href={link.href} class="nav-link" data-astro-prefetch="viewport">
               {link.name}
             </a>
           ))
