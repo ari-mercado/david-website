@@ -79,7 +79,6 @@ const navLinks = [
   const menu = document.querySelector("[data-menu]");
 
   if (toggle && menu) {
-    // only needed on mobile; desktop nav doesn't use this
     const isMobile = () => window.matchMedia("(max-width: 1349px)").matches;
 
     const initMenu = () => {
@@ -96,7 +95,14 @@ const navLinks = [
         toggle.toggleAttribute("data-open");
       });
 
-      // Close when clicking outside (only when open)
+      // close menu when a link is clicked
+      menu.addEventListener("click", (e) => {
+        const link = e.target.closest("a");
+        if (link) {
+          closeMenu();
+        }
+      });
+
       document.addEventListener(
         "click",
         (e) => {
@@ -111,7 +117,6 @@ const navLinks = [
         { passive: true }
       );
 
-      // Close when scrolling (only when open)
       window.addEventListener(
         "scroll",
         () => {
@@ -121,7 +126,6 @@ const navLinks = [
       );
     };
 
-    // ✅ Delay wiring listeners until first interaction (fastest first paint)
     toggle.addEventListener("pointerdown", initMenu, { once: true });
   }
 </script>
