@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import InstagramWhiteIcon from "../assets/InstagramWhiteIcon.png";
+
 const navLinks = [
   { name: "Projects", href: "/projects" },
   { name: "Services", href: "/landing#services" },
@@ -29,22 +30,29 @@ const navLinks = [
             </a>
           ))
         }
+
         <Image
           src={InstagramWhiteIcon}
           alt="Instagram"
           width="40"
           height="40"
           class="instagram-desktop"
+          loading="eager"
+          decoding="async"
         />
-        <!-- <a href="#quote" class="btn btn-sm">Get a Quote</a> -->
       </nav>
 
       <!-- Mobile Menu Button -->
-      <button class="menu-toggle" aria-label="Toggle menu" data-menu-toggle>
-        <svg class="icon icon-menu" viewBox="0 0 24 24">
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-label="Toggle menu"
+        data-menu-toggle
+      >
+        <svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 6h18M3 12h18M3 18h18"></path>
         </svg>
-        <svg class="icon icon-close" viewBox="0 0 24 24">
+        <svg class="icon icon-close" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 6l12 12M18 6l-12 12"></path>
         </svg>
       </button>
@@ -61,43 +69,61 @@ const navLinks = [
           </a>
         ))
       }
-      <!-- <a href="#quote" class="btn">Get a Quote</a> -->
     </nav>
   </div>
 </header>
 
+<!-- ✅ Defer ALL JS until the user actually tries to open the menu -->
 <script>
   const toggle = document.querySelector("[data-menu-toggle]");
   const menu = document.querySelector("[data-menu]");
 
-  const closeMenu = () => {
-    menu.removeAttribute("data-open");
-    toggle.removeAttribute("data-open");
-  };
+  if (toggle && menu) {
+    // only needed on mobile; desktop nav doesn't use this
+    const isMobile = () => window.matchMedia("(max-width: 1349px)").matches;
 
-  toggle.addEventListener("click", (e) => {
-    e.stopPropagation(); // prevent immediate close
-    menu.toggleAttribute("data-open");
-    toggle.toggleAttribute("data-open");
-  });
+    const initMenu = () => {
+      if (!isMobile()) return;
 
-  // Close when clicking outside
-  document.addEventListener("click", (e) => {
-    if (
-      menu.hasAttribute("data-open") &&
-      !menu.contains(e.target) &&
-      !toggle.contains(e.target)
-    ) {
-      closeMenu();
-    }
-  });
+      const closeMenu = () => {
+        menu.removeAttribute("data-open");
+        toggle.removeAttribute("data-open");
+      };
 
-  // Close when scrolling
-  window.addEventListener("scroll", () => {
-    if (menu.hasAttribute("data-open")) {
-      closeMenu();
-    }
-  });
+      toggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        menu.toggleAttribute("data-open");
+        toggle.toggleAttribute("data-open");
+      });
+
+      // Close when clicking outside (only when open)
+      document.addEventListener(
+        "click",
+        (e) => {
+          if (
+            menu.hasAttribute("data-open") &&
+            !menu.contains(e.target) &&
+            !toggle.contains(e.target)
+          ) {
+            closeMenu();
+          }
+        },
+        { passive: true }
+      );
+
+      // Close when scrolling (only when open)
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (menu.hasAttribute("data-open")) closeMenu();
+        },
+        { passive: true }
+      );
+    };
+
+    // ✅ Delay wiring listeners until first interaction (fastest first paint)
+    toggle.addEventListener("pointerdown", initMenu, { once: true });
+  }
 </script>
 
 <style>
@@ -107,13 +133,24 @@ const navLinks = [
     position: fixed;
     inset: 0 0 auto 0;
     z-index: var(--layer-5);
-    backdrop-filter: blur(5px);
-    /* background: color-mix(in oklab, var(--surface-1), transparent 30%); */
-    background-color: rgba(0, 0, 0, 0.1);
+
+    /* ✅ cheaper than backdrop-filter for first paint */
+    background-color: rgba(0, 0, 0, 0.25);
+  }
+
+  /* ✅ only enable blur where it’s most likely to be smooth/valuable */
+  @media (min-width: 1350px) {
+    @supports (backdrop-filter: blur(6px)) {
+      @media (prefers-reduced-transparency: no-preference) {
+        .header {
+          backdrop-filter: blur(6px);
+          background-color: rgba(0, 0, 0, 0.12);
+        }
+      }
+    }
   }
 
   .container {
-    /* max-width: 72rem; */
     margin-inline: auto;
     padding-inline: var(--size-7);
   }
@@ -175,28 +212,8 @@ const navLinks = [
     color: var(--text-1);
   }
 
-  /* ----- InstaGram Desktop ------- */
   .instagram-desktop {
     margin-left: auto;
-  }
-
-  /* ---------- Button ---------- */
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--size-3) var(--size-5);
-    border-radius: var(--radius-2);
-    background: var(--accent-9);
-    color: white;
-    font-weight: var(--font-weight-5);
-    text-decoration: none;
-  }
-
-  .btn-sm {
-    padding: var(--size-2) var(--size-4);
-    font-size: var(--font-size-0);
   }
 
   /* ---------- Mobile ---------- */
@@ -233,10 +250,19 @@ const navLinks = [
     display: none;
     position: absolute;
     inset: 4rem 0 auto 0;
-    backdrop-filter: blur(20px);
-    /* background: color-mix(in oklab, var(--surface-1), transparent 25%); */
+
+    /* ✅ blur is expensive; keep it off by default */
     background: rgba(0, 0, 0, 0.7);
+
     animation: var(--animation-fade-in);
+  }
+
+  @supports (backdrop-filter: blur(12px)) {
+    @media (prefers-reduced-transparency: no-preference) {
+      .nav-mobile {
+        backdrop-filter: blur(12px);
+      }
+    }
   }
 
   .nav-mobile[data-open] {
@@ -253,7 +279,6 @@ const navLinks = [
   .mobile-link {
     font-size: var(--font-size-3);
     font-weight: var(--font-weight-5);
-    color: var(--text-1);
     text-decoration: none;
     padding-block: var(--size-2);
     color: white;
@@ -265,6 +290,7 @@ const navLinks = [
     .container {
       padding-inline: var(--size-9);
     }
+
     .header-inner {
       justify-content: flex-start;
     }
@@ -272,6 +298,7 @@ const navLinks = [
     .logo {
       margin-right: var(--size-10);
     }
+
     .logo-text {
       color: var(--gray-8);
     }
