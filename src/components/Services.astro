@@ -1,5 +1,4 @@
 ---
-import { Image } from "astro:assets";
 import { Building2, Wrench, HardHat, ClipboardCheck } from "lucide-astro";
 import Worker from "../assets/baseboard-worker.png";
 
@@ -32,18 +31,7 @@ const services = [
 ---
 
 <section id="services" class="services">
-  <div class="services-container">
-    <!-- Background image layer -->
-    <div class="services-bg">
-      <Image
-        src={Worker}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        class="services-bg-image"
-      />
-    </div>
-
+  <div class="services-container" style={`--services-bg: url(${Worker.src});`}>
     <header class="services-header">
       <h2 class="services-title">Our Services</h2>
     </header>
@@ -71,6 +59,8 @@ const services = [
   .services {
     padding: 6rem 0;
     background-color: var(--gray-9);
+
+    /* perf */
     content-visibility: auto;
     contain-intrinsic-size: 1000px;
   }
@@ -79,36 +69,50 @@ const services = [
     position: relative;
     margin: 0 auto;
     padding: 0 2rem;
-    overflow: hidden;
+    isolation: isolate;
+
+    /* ✅ SHOW background on mobile too */
+    background-image: var(--services-bg);
+    background-repeat: no-repeat;
+    background-size: cover; /* mobile */
+    background-position: center;
+
+    /* parallax */
+    background-attachment: fixed;
   }
 
   @media (min-width: 768px) {
     .services-container {
       margin-inline: 7rem;
       padding-block: 5rem;
+
+      /* desktop layout */
+      background-size: 50%;
+      background-position: right center;
+
+      /* parallax */
+      background-attachment: fixed;
     }
   }
 
-  /* ---------- Background image ---------- */
-
-  .services-bg {
+  /* Overlay to soften the image + keep cards readable */
+  .services-container::before {
+    content: "";
     position: absolute;
     inset: 0;
     z-index: 0;
     pointer-events: none;
+    background: linear-gradient(
+      to right,
+      color-mix(in oklab, var(--gray-9) 82%, transparent),
+      color-mix(in oklab, var(--gray-9) 60%, transparent)
+    );
   }
 
-  .services-bg-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center right;
-    opacity: 0.25;
-  }
-
-  @media (min-width: 768px) {
-    .services-bg-image {
-      object-position: right center;
+  /* iOS/Safari: fixed backgrounds can be janky; fall back */
+  @supports (-webkit-touch-callout: none) {
+    .services-container {
+      background-attachment: scroll;
     }
   }
 
@@ -156,8 +160,12 @@ const services = [
     gap: 1rem;
     min-height: 15rem;
     border-radius: var(--radius-3);
-    background: color-mix(in oklab, var(--surface-2), transparent 15%);
+
+    /* keep visible over background */
+    background: color-mix(in oklab, var(--surface-2) 50%, transparent);
+
     border: 1px solid var(--surface-3);
+    -webkit-mask: var(--mask-corner-cut-circles-1);
     box-shadow: var(--shadow-2);
   }
 
@@ -192,7 +200,7 @@ const services = [
 
   .service-description {
     font-size: var(--font-size-1);
-    color: var(--text-2);
+    color: var(--gray-8);
     line-height: var(--font-lineheight-3);
   }
 </style>
