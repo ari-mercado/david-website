@@ -99,8 +99,8 @@
   }
 
   .footer-link {
-    font-size: var(--font-size-1);
-    color: rgba(var(--gray-0-rgb), 0.7); /* mimic text-primary-foreground/70 */
+    font-size: 16px;
+    color: var(--gray-8); /* mimic text-primary-foreground/70 */
     text-decoration: none;
   }
 
@@ -110,7 +110,7 @@
 
   /* ---------- Copyright ---------- */
   .footer-copy {
-    font-size: var(--font-size-1);
+    font-size: 12px;
     color: rgba(var(--gray-0-rgb), 0.5);
     text-align: center;
   }
@@ -118,6 +118,10 @@
   @media (min-width: 768px) {
     .footer-copy {
       text-align: right;
+      font-size: var(--font-size-1);
+    }
+    .footer-link {
+      font-size: var(--font-size-3);
     }
   }
 </style>
