@@ -2,10 +2,13 @@
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ImageGalleryLayout from "../../layouts/ImageGalleryLayout.astro";
-import { projects } from "../../utils/api";
+import { getProjectData, getProjectNames } from "../../utils/api";
 import ProjectMenu from "../../components/ProjectMenu.astro";
 
-export const getStaticPaths = (() => {
+export const getStaticPaths = (async () => {
+  const projectNames = await getProjectNames();
+  const projects = await getProjectData(projectNames);
+
   return projects.map((project) => {
     const { projectName, imageData } = project;
     return {
