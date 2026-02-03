@@ -1,9 +1,11 @@
 ---
-import { projectNames } from "~/utils/api";
+import { getProjectNames } from "~/utils/api";
 
 const { projects } = Astro.params;
 
 const { projectName } = Astro.props;
+
+const projectNames = await getProjectNames();
 ---
 
 <div>
