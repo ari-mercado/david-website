@@ -76,7 +76,7 @@ const services = [
     background-repeat: no-repeat;
     background-size: cover; /* mobile */
     background-position: center;
-    background-size: 90%;
+    background-size: 100%;
 
     /* parallax */
     background-attachment: fixed;
@@ -163,9 +163,12 @@ const services = [
     border-radius: var(--radius-3);
 
     /* keep visible over background */
-    background: color-mix(in oklab, var(--surface-2) 80%, transparent);
+    /* background: color-mix(in oklab, var(--surface-2) 80%, transparent); */
+    /* background: rgba(255, 255, 255, 0.1); */
+    background: rgba(100, 100, 100, 0.5);
+    backdrop-filter: blur(2px);
 
-    border: 1px solid var(--surface-3);
+    border: 1px solid var(--gray-5);
     -webkit-mask: var(--mask-corner-cut-circles-1);
     box-shadow: var(--shadow-2);
   }
@@ -196,12 +199,12 @@ const services = [
   .service-title {
     font-size: var(--font-size-3);
     font-weight: var(--font-weight-7);
-    color: var(--text-1);
+    color: var(--gray-1);
   }
 
   .service-description {
-    font-size: var(--font-size-1);
-    color: var(--gray-8);
+    font-size: var(--font-size-2);
+    color: var(--gray-2);
     line-height: var(--font-lineheight-3);
   }
 </style>
