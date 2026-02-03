@@ -1,21 +1,33 @@
 import { getCollection } from "astro:content";
 import { v2 as cloudinary } from "cloudinary";
 
-const getProjectNames = async () => {
-  cloudinary.config({
-    cloud_name: import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME,
-    api_key: import.meta.env.PUBLIC_CLOUDINARY_API_KEY,
-    api_secret: import.meta.env.CLOUDINARY_API_SECRET,
-  });
-  
-  const { folders: projects } = await cloudinary.api.sub_folders("projects");
-  return projects.map((project) => project.name);
+const cloudName =
+  process.env.PUBLIC_CLOUDINARY_CLOUD_NAME ?? import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
+const apiKey =
+  process.env.PUBLIC_CLOUDINARY_API_KEY ?? import.meta.env.PUBLIC_CLOUDINARY_API_KEY;
+const apiSecret =
+  process.env.CLOUDINARY_API_SECRET ?? import.meta.env.CLOUDINARY_API_SECRET;
+
+cloudinary.config({
+  cloud_name: cloudName,
+  api_key: apiKey,
+  api_secret: apiSecret,
+  secure: true,
+});
+
+export async function getProjectNames() {
+  if (!apiSecret) {
+    throw new Error("Missing CLOUDINARY_API_SECRET at build time");
+  }
+  const { folders } = await cloudinary.api.sub_folders("projects");
+  return folders.map((f) => f.name);
 }
 
-export const getProjectData = async (projectNames) => {
-  const projectData = [] as any;
+export async function getProjectData(projectNames: string[]) {
+  const projectData: any[] = [];
+
   for (const projectName of projectNames) {
-    const result = await getCollection(projectName);
+    const result = await getCollection(projectName as any);
     projectData.push({
       projectName,
       imageData: result.map((imageData: any) => ({
@@ -27,12 +39,9 @@ export const getProjectData = async (projectNames) => {
       })),
     });
   }
+
   return projectData;
-};
-
-export const projectNames = await getProjectNames();
-
-export const projects = await getProjectData(projectNames);
+}
 
 
 
