@@ -2,7 +2,7 @@ import { cldAssetsLoader } from "astro-cloudinary/loaders";
 import { defineCollection } from "astro:content";
 import { getProjectNames } from "~/utils/api";
 
-const projectNames = async () => await getProjectNames();
+const projectNames = await getProjectNames();
 
 export const collections = Object.fromEntries(
   projectNames.map(folder => [
