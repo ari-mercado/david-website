@@ -79,12 +79,21 @@ import Collage from "../assets/collage1.png";
     display: grid;
     color: var(--orange-5);
     line-height: var(--font-lineheight-0);
-    opacity: 0; /* starting state */
-    animation: fade-in 5s var(--ease-5);
-    animation-fill-mode: forwards; /* keep opacity:1 after */
+    /* opacity: 0; starting state */
+    /* transform: translateX(5px);
+    animation: var(--animation-slide-in-right) forwards;
+    --animation-duration: var(--duration-2);
+    animation-fill-mode: forwards; */
+  }
+
+  .hero-message span {
+    opacity: 0;
+    transform: translateX(-4px);
+    animation: fade-in 1000ms var(--ease-out-2) forwards;
   }
 
   .hero-message .part-2 {
+    animation-delay: 200ms;
     color: var(--indigo-7);
   }
 
@@ -93,6 +102,20 @@ import Collage from "../assets/collage1.png";
   .button-list {
     display: flex;
     gap: var(--size-3);
+  }
+
+  .button-list a {
+    display: inline-block;
+    opacity: 0;
+    transform: translateX(-4px);
+    animation: fade-in 1400ms var(--ease-out-2) forwards;
+  }
+
+  .button-list a:nth-child(1) {
+    animation-delay: 500ms;
+  }
+  .button-list a:nth-child(2) {
+    animation-delay: 700ms;
   }
 
   button {
