@@ -107,11 +107,45 @@ import { Phone, Mail, MapPin } from "lucide-astro";
   </div>
 </section>
 
+<script is:inline data-astro-rerun>
+function initContactTitleReveal() {
+  const title = document.querySelector("#contact .section-title");
+  if (!title) return;
+
+  // If already visible (e.g., user jumped via hash), reveal immediately.
+  const rect = title.getBoundingClientRect();
+  if (rect.top < window.innerHeight && rect.bottom > 0) {
+    title.classList.add("is-visible");
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    ([entry], obs) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        obs.disconnect(); // run once
+      }
+    },
+    {
+      threshold: 0.2,
+      // Start a bit earlier so it feels responsive below-the-fold:
+      rootMargin: "0px 0px -10% 0px",
+    }
+  );
+
+  observer.observe(title);
+}
+
+// Run on initial load AND on every client-side navigation with View Transitions.
+document.addEventListener("astro:page-load", initContactTitleReveal);
+initContactTitleReveal();
+</script>
+
 <style>
   /* Optional, helps first paint if Contact is below the fold.
      Remove if you see any weirdness in Safari. */
   #contact {
-    content-visibility: auto;
+    /* content-visibility: auto; */
     contain-intrinsic-size: 900px;
   }
   /* ---------- Section ---------- */
@@ -152,12 +186,17 @@ import { Phone, Mail, MapPin } from "lucide-astro";
   }
 
   .section-title {
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
-    font-weight: var(--font-weight-8);
     font-size: var(--font-size-fluid-3);
+    font-weight: var(--font-weight-8);
     color: var(--gray-2);
     margin-bottom: 3rem;
-    /* color: var(--gray-2); */
+
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+
+  .section-title.is-visible {
+    animation: fade-in 1000ms var(--ease-out-2) 200ms forwards;
   }
 
   /* ---------- Contact Grid ---------- */

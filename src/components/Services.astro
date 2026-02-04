@@ -53,6 +53,22 @@ const services = [
   </div>
 </section>
 
+<script is:inline>
+const observer = new IntersectionObserver(
+  ([entry], obs) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("is-visible");
+      obs.disconnect();
+    }
+  },
+  { threshold: 0.2 }
+);
+
+document.querySelectorAll(".services-title").forEach((el) => {
+  observer.observe(el);
+});
+</script>
+
 <style>
   /* ---------- Section ---------- */
 
@@ -129,6 +145,16 @@ const services = [
     font-size: var(--font-size-fluid-3);
     font-weight: var(--font-weight-8);
     color: var(--gray-2);
+
+    /* initial hidden state */
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+
+  /* animate only when in view */
+  .services-title.is-visible {
+    animation: fade-in 1000ms var(--ease-out-2) forwards;
+    animation-delay: 200ms;
   }
 
   /* ---------- Grid ---------- */
