@@ -1,5 +1,4 @@
 ---
-import BaseLayout from "~/layouts/BaseLayout.astro";
 import Services from "~/components/Services.astro";
 import About from "~/components/About.astro";
 import Contact from "~/components/Contact.astro";
@@ -8,7 +7,7 @@ import Header from "~/components/Header.astro";
 ---
 
 <Header />
-<Services client:visible />
-<About client:visible />
+<Services />
+<About />
 <Contact />
 <Footer />

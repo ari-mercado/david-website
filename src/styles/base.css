@@ -1,10 +1,8 @@
-/* LOCAL Open Props (no CDN) */
 @import "open-props/open-props.min.css";
 @import "open-props/normalize.min.css";
-
-/* LOCAL masks you use */
 @import "open-props/masks.corner-cuts.min.css";
 @import "open-props/masks.edges.min.css";
+@import "open-props/animations.min.css";
 
 :root {
   --bg: #ffffff;

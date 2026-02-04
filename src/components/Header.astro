@@ -7,8 +7,8 @@ import Collage from "../assets/collage1.png";
   <!-- Hero content -->
   <section class="hero">
     <h1 class="hero-message">
-      <div>Serving Orange County</div>
-      <div>For Over 10 years.</div>
+      <span>Serving Orange County</span>
+      <span class="part-2">For Over 10 years.</span>
     </h1>
 
     <div class="button-list">
@@ -79,9 +79,12 @@ import Collage from "../assets/collage1.png";
     display: grid;
     color: var(--orange-5);
     line-height: var(--font-lineheight-0);
+    opacity: 0; /* starting state */
+    animation: fade-in 5s var(--ease-5);
+    animation-fill-mode: forwards; /* keep opacity:1 after */
   }
 
-  .hero-message > div:last-child {
+  .hero-message .part-2 {
     color: var(--indigo-7);
   }
 

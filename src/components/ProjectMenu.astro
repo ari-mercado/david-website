@@ -2,9 +2,6 @@
 import { getProjectNames } from "~/utils/api";
 
 const { projects } = Astro.params;
-
-const { projectName } = Astro.props;
-
 const projectNames = await getProjectNames();
 ---
 
@@ -16,6 +13,7 @@ const projectNames = await getProjectNames();
           <a
             href={`/projects/${projectName}`}
             class={projects === projectName ? "current" : ""}
+            data-astro-prefetch="tap"
           >
             {projectName}
           </a>
