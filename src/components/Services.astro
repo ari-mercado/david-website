@@ -33,7 +33,13 @@ const services = [
 <section id="services" class="services">
   <div class="services-container" style={`--services-bg: url(${Worker.src});`}>
     <header class="services-header">
-      <h2 class="services-title">Our Services</h2>
+      <h2
+        class="services-title"
+        data-reveal
+        style="--dur: 1000ms; --delay: 200ms; --dx: -4px;"
+      >
+        Our Services
+      </h2>
     </header>
 
     <div class="services-grid">
@@ -52,40 +58,6 @@ const services = [
     </div>
   </div>
 </section>
-
-<script is:inline data-astro-rerun>
-function initContactTitleReveal() {
-  const title = document.querySelector("#services .services-title");
-  if (!title) return;
-
-  // If already visible (e.g., user jumped via hash), reveal immediately.
-  const rect = title.getBoundingClientRect();
-  if (rect.top < window.innerHeight && rect.bottom > 0) {
-    title.classList.add("is-visible");
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    ([entry], obs) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        obs.disconnect(); // run once
-      }
-    },
-    {
-      threshold: 0.2,
-      // Start a bit earlier so it feels responsive below-the-fold:
-      rootMargin: "0px 0px -10% 0px",
-    }
-  );
-
-  observer.observe(title);
-}
-
-// Run on initial load AND on every client-side navigation with View Transitions.
-document.addEventListener("astro:page-load", initContactTitleReveal);
-initContactTitleReveal();
-</script>
 
 <style>
   /* ---------- Section ---------- */
@@ -163,16 +135,6 @@ initContactTitleReveal();
     font-size: var(--font-size-fluid-3);
     font-weight: var(--font-weight-8);
     color: var(--gray-2);
-
-    /* initial hidden state */
-    opacity: 0;
-    transform: translateX(-4px);
-  }
-
-  /* animate only when in view */
-  .services-title.is-visible {
-    animation: fade-in 1000ms var(--ease-out-2) forwards;
-    animation-delay: 200ms;
   }
 
   /* ---------- Grid ---------- */
