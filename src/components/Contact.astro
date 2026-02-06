@@ -7,7 +7,13 @@ import { Phone, Mail, MapPin } from "lucide-astro";
     <!-- Header -->
     <div class="section-header">
       <!-- <span class="section-label">Get In Touch</span> -->
-      <h2 class="section-title">Contact Us</h2>
+      <h2
+        class="section-title"
+        data-reveal
+        style="--dur: 1000ms; --delay: 200ms;"
+      >
+        Contact Us
+      </h2>
     </div>
 
     <div class="contact-grid">
@@ -107,7 +113,7 @@ import { Phone, Mail, MapPin } from "lucide-astro";
   </div>
 </section>
 
-<script is:inline data-astro-rerun>
+<!-- <script is:inline data-astro-rerun>
 function initContactTitleReveal() {
   const title = document.querySelector("#contact .section-title");
   if (!title) return;
@@ -139,7 +145,7 @@ function initContactTitleReveal() {
 // Run on initial load AND on every client-side navigation with View Transitions.
 document.addEventListener("astro:page-load", initContactTitleReveal);
 initContactTitleReveal();
-</script>
+</script> -->
 
 <style>
   /* Optional, helps first paint if Contact is below the fold.
@@ -191,13 +197,13 @@ initContactTitleReveal();
     color: var(--gray-2);
     margin-bottom: 3rem;
 
-    opacity: 0;
-    transform: translateX(-4px);
+    /* opacity: 0;
+    transform: translateX(-4px); */
   }
 
-  .section-title.is-visible {
+  /* .section-title.is-visible {
     animation: fade-in 1000ms var(--ease-out-2) 200ms forwards;
-  }
+  } */
 
   /* ---------- Contact Grid ---------- */
   .contact-grid {

@@ -20,3 +20,42 @@ body {
   word-wrap: break-word;
   max-width: 100%;
 }
+
+/* Base reveal behavior */
+[data-reveal] {
+  opacity: 0;
+  transform: translateX(var(--dx, -4px));
+
+  /* per-element defaults */
+  --delay: 0ms;
+  --dur: 700ms;
+  --ease: var(--ease-out-2);
+  --anim: fade-in;
+}
+
+/* Animate only after JS adds the class */
+[data-reveal].is-visible {
+  animation: var(--anim) var(--dur) var(--ease) var(--delay) forwards;
+}
+
+/* ---- One-line staggering utility ----
+   Add data-stagger to a parent, and it will auto-stagger its direct children
+   that have [data-reveal].
+
+   Customize per parent with:
+   style="--stagger: 120ms; --stagger-start: 0ms;"
+*/
+[data-stagger] > [data-reveal] {
+  --delay: calc(var(--stagger-start, 0ms) + (var(--i, 0) * var(--stagger, 120ms)));
+}
+
+/* Assign an index via :nth-child so you don’t need per-child markup */
+[data-stagger] > [data-reveal]:nth-child(1) { --i: 0; }
+[data-stagger] > [data-reveal]:nth-child(2) { --i: 1; }
+[data-stagger] > [data-reveal]:nth-child(3) { --i: 2; }
+[data-stagger] > [data-reveal]:nth-child(4) { --i: 3; }
+[data-stagger] > [data-reveal]:nth-child(5) { --i: 4; }
+[data-stagger] > [data-reveal]:nth-child(6) { --i: 5; }
+[data-stagger] > [data-reveal]:nth-child(7) { --i: 6; }
+[data-stagger] > [data-reveal]:nth-child(8) { --i: 7; }
+
