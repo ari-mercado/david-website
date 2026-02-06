@@ -6,23 +6,41 @@ import Collage from "../assets/collage1.png";
 <div class="header" id="header">
   <!-- Hero content -->
   <section class="hero">
-    <h1 class="hero-message">
-      <span>Serving Orange County</span>
-      <span class="part-2">For Over 10 years.</span>
+    <h1
+      class="hero-message"
+      data-stagger
+      style="--stagger: 200ms; --stagger-start: 0ms;"
+    >
+      <span data-reveal style="--dur: 1000ms; --dx: -4px;">
+        Serving Orange County
+      </span>
+
+      <span class="part-2" data-reveal style="--dur: 1000ms; --dx: -4px;">
+        For Over 10 years.
+      </span>
     </h1>
 
-    <div class="button-list">
-      <a href="/landing#contact">
+    <div
+      class="button-list"
+      data-stagger
+      style="--stagger: 200ms; --stagger-start: 500ms;"
+    >
+      <a href="/landing#contact" data-reveal style="--dur: 1400ms; --dx: -4px;">
         <button class="primary btn">Get Quote</button>
       </a>
-      <a href="/projects">
+
+      <a href="/projects" data-reveal style="--dur: 1400ms; --dx: -4px;">
         <button class="btn">View Projects</button>
       </a>
     </div>
   </section>
 
   <!-- Shared hero image (desktop + mobile) -->
-  <picture class="promo-art">
+  <picture
+    class="promo-art"
+    data-reveal
+    style="--dur: 2000ms; --delay: 0ms; --dx: 0px;"
+  >
     <Image
       src={Collage}
       alt="Collage showing various completed projects"
@@ -79,21 +97,9 @@ import Collage from "../assets/collage1.png";
     display: grid;
     color: var(--orange-5);
     line-height: var(--font-lineheight-0);
-    /* opacity: 0; starting state */
-    /* transform: translateX(5px);
-    animation: var(--animation-slide-in-right) forwards;
-    --animation-duration: var(--duration-2);
-    animation-fill-mode: forwards; */
-  }
-
-  .hero-message span {
-    opacity: 0;
-    transform: translateX(-4px);
-    animation: fade-in 1000ms var(--ease-out-2) forwards;
   }
 
   .hero-message .part-2 {
-    animation-delay: 200ms;
     color: var(--indigo-7);
   }
 
@@ -104,20 +110,6 @@ import Collage from "../assets/collage1.png";
     gap: var(--size-3);
   }
 
-  .button-list a {
-    display: inline-block;
-    opacity: 0;
-    transform: translateX(-4px);
-    animation: fade-in 1400ms var(--ease-out-2) forwards;
-  }
-
-  .button-list a:nth-child(1) {
-    animation-delay: 500ms;
-  }
-  .button-list a:nth-child(2) {
-    animation-delay: 700ms;
-  }
-
   button {
     background: white;
     color: var(--indigo-8);
@@ -125,6 +117,8 @@ import Collage from "../assets/collage1.png";
     padding: var(--size-3) var(--size-8);
     border-radius: var(--radius-2);
     box-shadow: var(--shadow-2);
+    border: none;
+    cursor: pointer;
   }
 
   button.primary {
@@ -140,7 +134,9 @@ import Collage from "../assets/collage1.png";
 
   .promo-art {
     position: relative;
+    display: block;
     align-self: stretch;
+    min-height: 100svh;
   }
 
   .hero-img {
