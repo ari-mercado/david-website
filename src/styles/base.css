@@ -4,6 +4,10 @@
 @import "open-props/masks.edges.min.css";
 @import "open-props/animations.min.css";
 
+@import "@fontsource/poppins";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/700.css";
+
 :root {
   --bg: #ffffff;
   --bg-dark: #000000;
@@ -15,7 +19,8 @@
 
 body {
   background-color: var(--gray-2);
-  font-family: var(--font);
+  font-family: "Poppins", var(--font);
+  font-weight: var(--font-weight-2);
   overflow-wrap: break-word;
   word-wrap: break-word;
   max-width: 100%;

@@ -4,10 +4,6 @@ import "~/styles/base.css";
 
 import { ClientRouter } from "astro:transitions";
 
-import "@fontsource/poppins";
-import "@fontsource/poppins/500.css";
-import "@fontsource/poppins/700.css";
-
 // @ts-ignore
 import smartypants from "smartypants";
 import NewMenu from "~/components/NewMenu.astro";
@@ -64,13 +60,6 @@ const pageTitle = Astro.url.pathname === "/" ? title : `${title} · ${siteName}`
   <body>
     <NewMenu />
     <slot />
-    <!-- Global font override (optional) -->
-    <style is:global>
-      body {
-        font-family: "Poppins", sans-serif;
-        font-weight: var(--font-weight-2);
-      }
-    </style>
     <script src="../utils/reveal.js"></script>
   </body>
 </html>
