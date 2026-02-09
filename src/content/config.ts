@@ -9,7 +9,7 @@ export const collections = Object.fromEntries(
     folder,
     defineCollection({
       loader: cldAssetsLoader({
-        limit: import.meta.env.DEV ? 20 : undefined,
+        limit: import.meta.env.DEV ? 20 : 300,
         tags: true,
         folder: `projects/${folder}`,
       }),
