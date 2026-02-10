@@ -31,7 +31,8 @@ const projectNames = await getProjectNames();
   div {
     display: flex;
     flex-wrap: wrap;
-    padding-top: 10rem;
+    padding-top: 8rem;
+    padding-bottom: 3rem;
   }
   nav {
     --_link-bg: white;
@@ -44,9 +45,10 @@ const projectNames = await getProjectNames();
 
     & > a {
       background-color: var(--_link-bg);
+      font-size: 1rem;
       color: var(--_link-text);
       padding-inline: var(--size-3);
-      padding-block: var(--size-2);
+      padding-block: var(--size-1);
       border-radius: var(--radius-3);
       box-shadow: var(--shadow-5);
       text-decoration: none;
@@ -63,6 +65,24 @@ const projectNames = await getProjectNames();
       &:not([href]) {
         cursor: not-allowed;
         --_link-bg: transparent;
+      }
+    }
+  }
+
+  @media (min-width: 768px) {
+    div {
+      padding-top: 10rem;
+      padding-bottom: 5rem;
+    }
+
+    nav {
+      gap: var(--size-4);
+
+      /* Use the same selector path as above */
+      & > a {
+        padding-inline: var(--size-3);
+        padding-block: var(--size-2);
+        font-size: var(--size-4);
       }
     }
   }
