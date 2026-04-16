@@ -1,5 +1,6 @@
 import { getCollection } from "astro:content";
 import { v2 as cloudinary } from "cloudinary";
+import type { ProjectData } from "./types";
 
 /**
  * -------------------------
@@ -34,28 +35,12 @@ cloudinary.config({
   secure: true,
 });
 
-/**
- * -------------------------
- * Types (only what we use)
- * -------------------------
- */
 interface CloudinaryImage {
   public_id: string;
   url: string;
   width: number;
   height: number;
   tags: string[];
-}
-
-export interface ProjectData {
-  projectName: string;
-  imageData: {
-    id: string;
-    url: string;
-    width: number;
-    height: number;
-    tags: string[];
-  }[];
 }
 
 /**
