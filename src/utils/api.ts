@@ -1,12 +1,21 @@
 import { getCollection } from "astro:content";
 import { v2 as cloudinary } from "cloudinary";
 
-const cloudName =
-  process.env.PUBLIC_CLOUDINARY_CLOUD_NAME ?? import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
-const apiKey =
-  process.env.PUBLIC_CLOUDINARY_API_KEY ?? import.meta.env.PUBLIC_CLOUDINARY_API_KEY;
-const apiSecret =
-  process.env.CLOUDINARY_API_SECRET ?? import.meta.env.CLOUDINARY_API_SECRET;
+const cloudName: string | undefined =
+  process.env.PUBLIC_CLOUDINARY_CLOUD_NAME ??
+  import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
+
+const apiKey: string | undefined =
+  process.env.PUBLIC_CLOUDINARY_API_KEY ??
+  import.meta.env.PUBLIC_CLOUDINARY_API_KEY;
+
+const apiSecret: string | undefined =
+  process.env.CLOUDINARY_API_SECRET ??
+  import.meta.env.CLOUDINARY_API_SECRET;
+
+if (!cloudName || !apiKey || !apiSecret) {
+  throw new Error("Missing Cloudinary environment variables");
+}
 
 cloudinary.config({
   cloud_name: cloudName,
