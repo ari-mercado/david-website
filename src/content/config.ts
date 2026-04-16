@@ -5,7 +5,7 @@ import { getProjectNames } from "~/utils/api";
 const projectNames = await getProjectNames();
 
 export const collections = Object.fromEntries(
-  projectNames.map(folder => [
+  projectNames.map((folder) => [
     folder,
     defineCollection({
       loader: cldAssetsLoader({
