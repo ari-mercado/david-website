@@ -1,28 +1,32 @@
 ---
-import { getProjectNames } from "~/utils/api";
+interface Props {
+  projectNames: string[];
+  currentProject: string;
+}
 
-const { projects } = Astro.params;
-const projectNames = await getProjectNames();
+const { projectNames, currentProject } = Astro.props as Props;
+
+function formatProjectName(name: string) {
+  return name
+    .replace(/_/g, " ")
+    .split(" ")
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(" ");
+}
 ---
 
 <div>
   <nav>
     {
-      projectNames.map((projectName) => {
-        return (
-          <a
-            href={`/projects/${projectName}`}
-            class={projects === projectName ? "current" : ""}
-            data-astro-prefetch="tap"
-          >
-            {projectName
-              .replace(/_/g, " ")
-              .split(" ")
-              .map((word) => word[0].toUpperCase() + word.slice(1))
-              .join(" ")}
-          </a>
-        );
-      })
+      projectNames.map((projectName) => (
+        <a
+          href={`/projects/${projectName}`}
+          class={currentProject === projectName ? "current" : ""}
+          data-astro-prefetch="tap"
+        >
+          {formatProjectName(projectName)}
+        </a>
+      ))
     }
   </nav>
 </div>
