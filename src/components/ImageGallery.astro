@@ -1,29 +1,34 @@
 ---
 import { Image } from "astro:assets";
 import "@fancyapps/ui/dist/fancybox/fancybox.css";
-const { imageData } = Astro.props;
+
+import type { ProjectImage } from "../utils/types";
+
+interface Props {
+  imageData: ProjectImage[];
+}
+
+const { imageData } = Astro.props as Props;
 ---
 
 <section class="justified-gallery" id="photoswipe">
   {
-    imageData.map((image, index) => {
-      return (
-        <a
-          style={`--width: ${image.width}; --height: ${image.height};`}
-          href={image.url}
-          target="_blank"
-          data-fancybox="gallery"
-        >
-          <Image
-            src={image.url}
-            alt=""
-            height={400}
-            width={400}
-            loading={index < 10 ? "eager" : "lazy"}
-          />
-        </a>
-      );
-    })
+    imageData.map((image, index) => (
+      <a
+        style={`--width: ${image.width}; --height: ${image.height};`}
+        href={image.url}
+        target="_blank"
+        data-fancybox="gallery"
+      >
+        <Image
+          src={image.url}
+          alt=""
+          height={400}
+          width={400}
+          loading={index < 10 ? "eager" : "lazy"}
+        />
+      </a>
+    ))
   }
 </section>
 
@@ -31,18 +36,11 @@ const { imageData } = Astro.props;
   import { Fancybox } from "@fancyapps/ui";
 
   function setupFancybox() {
-    // 1. Remove previous bindings to prevent "stacking" event listeners
-    // which can freeze the UI or stop images from opening.
     Fancybox.unbind("[data-fancybox]");
-
-    // 2. Clear any lingering instances from the previous page
     Fancybox.close();
 
-    // 3. Re-bind to the current DOM elements
     Fancybox.bind("[data-fancybox]", {
-      // Your exact custom configuration
       theme: "auto",
-      // fadeEffect: true,
       mainStyle: {
         "--f-button-width": "44px",
         "--f-button-height": "44px",
@@ -67,14 +65,8 @@ const { imageData } = Astro.props;
     });
   }
 
-  // Handle the initial load
   setupFancybox();
-
-  // Handle subsequent navigations with ClientRouter
   document.addEventListener("astro:page-load", setupFancybox);
-
-  // OPTIONAL: If you still see issues, add a small delay to ensure the DOM is ready
-  // document.addEventListener("astro:page-load", () => setTimeout(setupFancybox, 0));
 </script>
 
 <style>
