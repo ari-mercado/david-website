@@ -1,5 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
+import type { ProjectImage } from "../../utils/types";
+
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ImageGallery from "../../components/ImageGallery.astro";
 import { getProjectData, getProjectNames } from "../../utils/api";
@@ -18,7 +20,12 @@ export const getStaticPaths = (async () => {
   });
 }) satisfies GetStaticPaths;
 
-const { projectName, imageData } = Astro.props;
+interface Props {
+  projectName: string;
+  imageData: ProjectImage[];
+}
+
+const { projectName, imageData } = Astro.props as Props;
 ---
 
 <BaseLayout title={projectName}>
