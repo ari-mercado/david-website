@@ -2,7 +2,12 @@
 import { Image } from "astro:assets";
 import InstagramWhiteIcon from "../assets/InstagramWhiteIcon.png";
 
-const navLinks = [
+interface NavLink {
+  name: string;
+  href: string;
+}
+
+const navLinks: NavLink[] = [
   { name: "Projects", href: "/projects" },
   { name: "Services", href: "/landing#services" },
   { name: "About", href: "/landing#about" },
@@ -34,8 +39,8 @@ const navLinks = [
         <Image
           src={InstagramWhiteIcon}
           alt="Instagram"
-          width="40"
-          height="40"
+          width={40}
+          height={40}
           class="instagram-desktop"
           loading="eager"
           decoding="async"
@@ -73,12 +78,11 @@ const navLinks = [
   </div>
 </header>
 
-<!-- ✅ Defer ALL JS until the user actually tries to open the menu -->
 <script>
   const toggle = document.querySelector("[data-menu-toggle]");
   const menu = document.querySelector("[data-menu]");
 
-  if (toggle && menu) {
+  if (toggle instanceof HTMLButtonElement && menu instanceof HTMLDivElement) {
     const isMobile = () => window.matchMedia("(max-width: 1349px)").matches;
 
     const initMenu = () => {
@@ -95,21 +99,24 @@ const navLinks = [
         toggle.toggleAttribute("data-open");
       });
 
-      // close menu when a link is clicked
       menu.addEventListener("click", (e) => {
-        const link = e.target.closest("a");
-        if (link) {
-          closeMenu();
+        const target = e.target;
+        if (target instanceof HTMLElement) {
+          const link = target.closest("a");
+          if (link) closeMenu();
         }
       });
 
       document.addEventListener(
         "click",
         (e) => {
+          const target = e.target;
+
           if (
+            target instanceof Node &&
             menu.hasAttribute("data-open") &&
-            !menu.contains(e.target) &&
-            !toggle.contains(e.target)
+            !menu.contains(target) &&
+            !toggle.contains(target)
           ) {
             closeMenu();
           }
@@ -137,12 +144,9 @@ const navLinks = [
     position: fixed;
     inset: 0 0 auto 0;
     z-index: var(--layer-5);
-
-    /* ✅ cheaper than backdrop-filter for first paint */
     background-color: rgba(0, 0, 0, 0.25);
   }
 
-  /* ✅ only enable blur where it’s most likely to be smooth/valuable */
   @media (min-width: 1350px) {
     @supports (backdrop-filter: blur(6px)) {
       @media (prefers-reduced-transparency: no-preference) {
@@ -254,10 +258,7 @@ const navLinks = [
     display: none;
     position: absolute;
     inset: 4rem 0 auto 0;
-
-    /* ✅ blur is expensive; keep it off by default */
     background: rgba(0, 0, 0, 0.7);
-
     animation: var(--animation-fade-in);
   }
 

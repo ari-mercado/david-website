@@ -1,7 +1,7 @@
 ---
 interface Props {
-  projectNames: string[];
-  currentProject: string;
+  projectNames?: string[];
+  currentProject?: string;
 }
 
 const { projectNames, currentProject } = Astro.props as Props;
@@ -18,7 +18,7 @@ function formatProjectName(name: string) {
 <div>
   <nav>
     {
-      projectNames.map((projectName) => (
+      projectNames?.map((projectName) => (
         <a
           href={`/projects/${projectName}`}
           class={currentProject === projectName ? "current" : ""}
