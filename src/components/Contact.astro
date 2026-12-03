@@ -1,367 +1,397 @@
 ---
-import { Phone, Mail, MapPin } from "lucide-astro";
+import { ArrowRight, Phone } from "lucide-astro";
+import { businessContact } from "~/data/business";
+import type { Locale } from "~/i18n/config";
+import { messages } from "~/i18n/messages";
+import { estimateReceivedPath, homePath } from "~/i18n/routes";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { contact: copy, estimate } = messages[locale];
+const { phone } = businessContact;
+const formName = `estimate-${locale}`;
+const deliveryEnabled =
+  !import.meta.env.DEV &&
+  process.env.NETLIFY === "true" &&
+  process.env.ESTIMATE_FORM_ENABLED === "true";
+const previewPhone = import.meta.env.DEV && !phone;
+const PhoneLink = previewPhone ? "span" : "a";
+const action = deliveryEnabled
+  ? estimateReceivedPath(locale)
+  : homePath(locale, "contact");
+const fields: {
+  name: string;
+  type: "text" | "tel" | "email";
+  label: string;
+  autocomplete: string;
+  max: number;
+  pattern?: string;
+  invalid?: string;
+}[] = [
+  {
+    name: "name",
+    type: "text",
+    label: copy.name,
+    autocomplete: "name",
+    max: 120,
+  },
+  {
+    name: "phone",
+    type: "tel",
+    label: copy.phone,
+    autocomplete: "tel",
+    max: 32,
+    pattern: String.raw`(?=(?:\D*\d){7,15}\D*$)\+?[\d \(\).\-]{7,32}`,
+    invalid: copy.invalidPhone,
+  },
+  {
+    name: "email",
+    type: "email",
+    label: copy.email,
+    autocomplete: "email",
+    max: 254,
+    invalid: copy.invalidEmail,
+  },
+];
 ---
 
-<section id="contact" class="contact-section">
-  <div class="container">
-    <!-- Header -->
-    <div class="section-header">
-      <!-- <span class="section-label">Get In Touch</span> -->
-      <h2
-        class="section-title"
-        data-reveal
-        style="--dur: 1000ms; --delay: 200ms;"
-      >
-        Contact Us
-      </h2>
+<section id="contact" class="site-chrome contact" aria-labelledby="contact-heading">
+  <div class="site-container contact-layout">
+    <div class="contact-intro">
+      <h2 id="contact-heading">{estimate.heading}</h2>
+      <p>{estimate.description}</p>
+      {(phone || previewPhone) && (
+        <PhoneLink
+          class="contact-phone"
+          href={phone ? `tel:${phone}` : undefined}
+          role={previewPhone ? "link" : undefined}
+          aria-disabled={previewPhone ? "true" : undefined}
+          title={previewPhone ? estimate.phonePending : undefined}
+        >
+          <Phone size={21} aria-hidden="true" />
+          {estimate.call}
+        </PhoneLink>
+      )}
     </div>
 
-    <div class="contact-grid">
-      <!-- Contact Info -->
-      <div class="contact-info">
-        <!-- <h3 class="contact-subtitle">Let's discuss your project</h3> -->
-        <!-- <p class="contact-text mb-8">
-          Ready to bring your construction project to life? Contact us for a
-          free consultation and quote. We're here to answer any questions.
-        </p> -->
-
-        <div class="contact-items">
-          <!-- Phone -->
-          <div class="contact-item">
-            <div class="icon-wrapper">
-              <Phone size="20" />
-            </div>
-            <div class="contact-details">
-              <p class="contact-label">Phone</p>
-              <a href="tel:+15551234567" class="contact-link">(555) 123-4567</a>
-            </div>
+    <form
+      class="estimate-form"
+      name={formName}
+      method="POST"
+      action={action}
+      data-netlify={deliveryEnabled ? "true" : undefined}
+      netlify-honeypot={deliveryEnabled ? "website" : undefined}
+      data-estimate-form
+      data-delivery-enabled={String(deliveryEnabled)}
+      data-required={copy.required}
+      data-sending={copy.sending}
+      data-success={copy.success}
+      data-failure={copy.failure}
+      data-preview-unavailable={copy.previewUnavailable}
+    >
+      {deliveryEnabled && (
+        <>
+          <input type="hidden" name="form-name" value={formName} />
+          <div hidden>
+            <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
           </div>
+        </>
+      )}
 
-          <!-- Email -->
-          <div class="contact-item">
-            <div class="icon-wrapper">
-              <Mail size="20" />
-            </div>
-            <div class="contact-details">
-              <p class="contact-label">Email</p>
-              <a
-                href="mailto:contact.david.website@gmail.com"
-                class="contact-link">contact.david.website<br />@gmail.com</a
-              >
-            </div>
-          </div>
-
-          <!-- Address -->
-          <div class="contact-item">
-            <div class="icon-wrapper">
-              <MapPin size="20" />
-            </div>
-            <div class="contact-details">
-              <p class="contact-label">Address</p>
-              <p class="contact-text">
-                123 Construction Ave, Orange County 96293
-              </p>
-            </div>
-          </div>
+      {fields.map(({ name, type, label, autocomplete, max, pattern, invalid }) => (
+        <div class:list={["estimate-field", { "estimate-field-wide": name === "email" }]}>
+          <input
+            id={`estimate-${name}`}
+            name={name}
+            type={type}
+            autocomplete={autocomplete}
+            maxlength={max}
+            pattern={pattern}
+            data-invalid={invalid}
+            placeholder=" "
+            required
+          />
+          <label for={`estimate-${name}`}>{label} <span aria-hidden="true">*</span></label>
         </div>
+      ))}
+
+      <div class="estimate-field estimate-field-wide">
+        <textarea
+          id="estimate-details"
+          name="details"
+          rows="2"
+          minlength="10"
+          maxlength="3000"
+          data-invalid={copy.invalidDetails}
+          placeholder=" "
+          required
+        ></textarea>
+        <label for="estimate-details">{copy.details} <span aria-hidden="true">*</span></label>
       </div>
 
-      <!-- Contact Form -->
-      <form class="contact-form" on:submit={(e) => e.preventDefault()}>
-        <div class="form-row">
-          <div>
-            <label class="form-label" for="name">Name</label>
-            <input
-              class="form-input"
-              type="text"
-              id="name"
-              placeholder="Your name"
-            />
-          </div>
-          <div>
-            <label class="form-label" for="phone">Phone</label>
-            <input
-              class="form-input"
-              type="tel"
-              id="phone"
-              placeholder="Your phone"
-            />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="email">Email</label>
-          <input
-            class="form-input"
-            type="email"
-            id="email"
-            placeholder="your@email.com"
-          />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="details">Project Details</label>
-          <textarea
-            class="form-textarea"
-            id="details"
-            placeholder="Tell us about your project..."></textarea>
-        </div>
-
-        <button type="submit" class="form-button">Send Message</button>
-      </form>
-    </div>
+      <button class="estimate-submit" type={deliveryEnabled ? "submit" : "button"}>
+        {estimate.action}
+        <ArrowRight size={16} aria-hidden="true" />
+      </button>
+      <div class="estimate-feedback">
+        <p role="status" data-estimate-status></p>
+        <p role="alert" data-estimate-error></p>
+      </div>
+    </form>
   </div>
 </section>
 
-<!-- <script is:inline data-astro-rerun>
-function initContactTitleReveal() {
-  const title = document.querySelector("#contact .section-title");
-  if (!title) return;
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-estimate-form]");
+  const submit = form?.querySelector<HTMLButtonElement>(".estimate-submit");
+  const status = form?.querySelector<HTMLElement>("[data-estimate-status]");
+  const error = form?.querySelector<HTMLElement>("[data-estimate-error]");
 
-  // If already visible (e.g., user jumped via hash), reveal immediately.
-  const rect = title.getBoundingClientRect();
-  if (rect.top < window.innerHeight && rect.bottom > 0) {
-    title.classList.add("is-visible");
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    ([entry], obs) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        obs.disconnect(); // run once
-      }
-    },
-    {
-      threshold: 0.2,
-      // Start a bit earlier so it feels responsive below-the-fold:
-      rootMargin: "0px 0px -10% 0px",
+  if (form && submit && status && error) {
+    if (form.dataset.deliveryEnabled !== "true") {
+      submit.addEventListener("click", () => {
+        status.textContent = form.dataset.previewUnavailable ?? "";
+      });
     }
-  );
 
-  observer.observe(title);
-}
+    form.addEventListener("invalid", ({ target }) => {
+      if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+      if (target.validity.valueMissing) {
+        target.setCustomValidity(form.dataset.required ?? "");
+      } else if (!target.validity.customError) {
+        target.setCustomValidity(target.dataset.invalid ?? "");
+      }
+    }, true);
 
-// Run on initial load AND on every client-side navigation with View Transitions.
-document.addEventListener("astro:page-load", initContactTitleReveal);
-initContactTitleReveal();
-</script> -->
+    form.addEventListener("input", ({ target }) => {
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+        target.setCustomValidity("");
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      status.textContent = "";
+      error.textContent = "";
+
+      for (const field of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[required], textarea[required]")) {
+        if (!field.value.trim()) {
+          field.setCustomValidity(form.dataset.required ?? "");
+        } else if (field instanceof HTMLTextAreaElement && field.value.trim().length < field.minLength) {
+          field.setCustomValidity(field.dataset.invalid ?? "");
+        }
+      }
+      if (!form.reportValidity()) return;
+
+      if (form.dataset.deliveryEnabled !== "true") {
+        status.textContent = form.dataset.previewUnavailable ?? "";
+        return;
+      }
+
+      const payload = new URLSearchParams();
+      for (const [name, value] of new FormData(form)) {
+        if (typeof value === "string") payload.append(name, value.trim());
+      }
+
+      submit.disabled = true;
+      status.textContent = form.dataset.sending ?? "";
+      try {
+        const response = await fetch(form.action, { method: "POST", body: payload });
+        if (!response.ok || !(await response.text()).includes("data-estimate-confirmation")) {
+          throw new Error("Estimate submission was not acknowledged");
+        }
+        form.reset();
+        status.textContent = form.dataset.success ?? "";
+      } catch {
+        status.textContent = "";
+        error.textContent = form.dataset.failure ?? "";
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+</script>
 
 <style>
-  /* Optional, helps first paint if Contact is below the fold.
-     Remove if you see any weirdness in Safari. */
-  #contact {
-    /* content-visibility: auto; */
-    contain-intrinsic-size: 900px;
-  }
-  /* ---------- Section ---------- */
-  .contact-section {
-    padding: 6rem 0;
-    background-color: var(--gray-0);
-    color: var(--gray-9);
-    background-color: var(--gray-8);
+  .contact {
+    --site-gutter: clamp(1.25rem, 8vw, 6rem);
+
+    padding-block: clamp(1.375rem, 2vw, 2.75rem);
+    background: radial-gradient(ellipse at 33% 0%, #262a2e, transparent 65%),
+      var(--site-surface-dark);
   }
 
-  .container {
-    /* max-width: var(--size-content-2); */
-    margin: 0 auto;
-    padding: 0 2rem;
-  }
-
-  @media (min-width: 768px) {
-    .container {
-      margin-inline: 7rem;
-    }
-  }
-
-  /* ---------- Header ---------- */
-  .section-header {
-    /* text-align: center; */
-    margin-bottom: var(--size-16);
-  }
-
-  .section-label {
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--orange-5);
-    font-size: 0.875rem;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #f97316;
-  }
-
-  .section-title {
-    font-size: var(--font-size-fluid-3);
-    font-weight: var(--font-weight-8);
-    color: var(--gray-2);
-    margin-bottom: 3rem;
-
-    /* opacity: 0;
-    transform: translateX(-4px); */
-  }
-
-  /* .section-title.is-visible {
-    animation: fade-in 1000ms var(--ease-out-2) 200ms forwards;
-  } */
-
-  /* ---------- Contact Grid ---------- */
-  .contact-grid {
+  .contact-layout {
     display: grid;
-    gap: var(--size-16);
+    gap: 1.25rem;
   }
 
-  @media (min-width: 1024px) {
-    .contact-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: var(--size-16);
-    }
+  h2 {
+    max-inline-size: 12ch;
+    color: inherit;
+    font-size: clamp(2rem, 3.1vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
   }
 
-  /* ---------- Contact Info ---------- */
-  .contact-info {
-    display: grid;
-    gap: var(--size-5);
-    color: var(--gray-2);
+  .contact-intro p {
+    max-inline-size: 34ch;
+    margin-block-start: 0.45rem;
+    font-size: clamp(0.875rem, 1.32vw, 1rem);
+    line-height: 1.4;
   }
 
-  .contact-subtitle {
-    font-size: var(--font-size-3);
-    font-weight: var(--font-weight-6);
-    color: var(--gray-9);
-    margin-bottom: var(--size-6);
-  }
-
-  .contact-text {
-    color: var(--gray-8);
-    line-height: var(--font-lineheight-1);
-    color: var(--gray-2);
-  }
-
-  .contact-items {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    gap: var(--size-6);
-    margin-bottom: 4rem;
-    color: var(--gray-2);
-  }
-  @media (min-width: 768px) {
-    .contact-items {
-      margin-bottom: 0;
-    }
-  }
-
-  .contact-item {
-    display: flex;
-    align-items: center;
-    gap: var(--size-4);
-  }
-
-  .icon-wrapper {
-    width: var(--size-10);
-    height: var(--size-10);
-    display: flex;
+  .contact-phone,
+  .estimate-submit {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(90deg, var(--orange-5), var(--indigo-6));
-    border-radius: var(--radius-1);
-    flex-shrink: 0;
-    -webkit-mask: var(--mask-corner-cut-circles-1);
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding: 0.375rem 0.9375rem;
+    border: 2px solid var(--site-accent);
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
   }
 
-  .contact-label {
-    font-size: var(--font-size-2);
-    color: var(--gray-2);
-  }
-
-  .contact-link,
-  .contact-text {
-    font-weight: var(--font-weight-6);
-    color: var(--gray-8);
-    font-size: var(--font-size-2);
+  .contact-phone {
+    margin-block-start: 0.75rem;
+    color: inherit;
     text-decoration: none;
-    color: var(--gray-2);
   }
 
-  .contact-link:hover {
-    color: var(--orange-5);
+  .contact-phone[href]:hover {
+    background: var(--site-surface-raised);
   }
 
-  /* ---------- Form ---------- */
-  .contact-form {
-    background-color: var(--gray-2);
-    padding: var(--size-8) 2rem;
-    border-radius: var(--radius-2);
+  .contact-phone svg {
+    color: var(--site-accent);
+  }
+
+  .estimate-form {
     display: grid;
-    gap: var(--size-4);
-    -webkit-mask: var(--mask-edge-zig-zag-bottom);
-  }
-  @media (min-width: 768px) {
-    .contact-form {
-      padding: var(--size-8);
-    }
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.5rem clamp(0.75rem, 1.6vw, 1.25rem);
   }
 
-  .form-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--size-4);
+  .estimate-field {
+    position: relative;
   }
 
-  @media (min-width: 640px) {
-    .form-row {
-      grid-template-columns: 1fr 1fr;
-    }
+  .estimate-field-wide,
+  .estimate-feedback {
+    grid-column: 1 / -1;
   }
 
-  .form-group {
-    display: grid;
-    gap: var(--size-2);
+  .estimate-field input,
+  .estimate-field textarea {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 2.375rem;
+    padding: 0.95rem 0.6875rem 0.2rem;
+    border: 1px solid var(--site-text-light);
+    border-radius: 0.375rem;
+    background: rgb(255 255 255 / 4%);
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.15;
   }
 
-  .form-label {
-    font-size: var(--font-size-1);
-    font-weight: var(--font-weight-5);
-  }
-
-  .form-input,
-  .form-textarea {
-    width: 100%;
-    padding: var(--size-3);
-    border: 1px solid var(--gray-4);
-    border-radius: var(--radius-2);
-    font-size: var(--font-size-3);
-    font-family: var(--font-sans);
-    color: var(--gray-9);
-    background-color: var(--gray-0);
-    outline: none;
-  }
-
-  .form-input:focus,
-  .form-textarea:focus {
-    border-color: var(--indigo-6);
-    box-shadow: 0 0 0 3px var(--indigo-3);
-  }
-
-  .form-textarea {
-    min-height: 120px;
+  .estimate-field textarea {
+    min-block-size: 3.125rem;
     resize: vertical;
   }
 
-  .form-button {
-    padding: var(--size-3) var(--size-6);
-    font-size: var(--font-size-3);
-    font-weight: var(--font-weight-6);
-    border-radius: var(--radius-2);
-    border: none;
-    cursor: pointer;
-    background: linear-gradient(90deg, var(--orange-5), var(--indigo-6));
-    color: var(--gray-0);
-    width: 100%;
+  .estimate-field label {
+    position: absolute;
+    inset-block-start: 0.1875rem;
+    inset-inline-start: 0.75rem;
+    font-size: 0.6875rem;
+    line-height: 1.1;
+    pointer-events: none;
   }
 
-  .form-button:hover {
-    opacity: 0.9;
+  :is(input, textarea):placeholder-shown:not(:focus) + label {
+    inset-block-start: 0.6875rem;
+    font-size: 0.875rem;
+  }
+
+  .estimate-submit {
+    justify-self: start;
+    inline-size: max-content;
+    max-inline-size: 100%;
+    background: var(--site-accent);
+    box-shadow: 0 4px 6px rgb(0 0 0 / 25%);
+    color: var(--site-text-dark);
+    cursor: pointer;
+  }
+
+  .estimate-submit:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+
+  .estimate-submit:hover:not(:disabled) {
+    background: var(--site-surface-raised);
+    color: var(--site-text-light);
+  }
+
+  .estimate-feedback {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .estimate-feedback [role="alert"] {
+    color: #ffd2bc;
+  }
+
+  @media (width >= 34rem) {
+    .estimate-form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 60rem) {
+    .contact {
+      padding-block: 0.9375rem 1rem;
+    }
+
+    .contact-layout {
+      grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+      gap: clamp(2rem, 6vw, 5.5rem);
+    }
+
+    .estimate-form {
+      row-gap: 0.375rem;
+    }
+
+    .estimate-field input,
+    .estimate-field textarea {
+      min-block-size: 1.875rem;
+      padding-block: 0.75rem 0.125rem;
+      font-size: 0.8125rem;
+    }
+
+    .estimate-field textarea {
+      min-block-size: 2.875rem;
+    }
+
+    :is(input, textarea):placeholder-shown:not(:focus) + label {
+      inset-block-start: 0.5rem;
+      font-size: 0.8125rem;
+    }
+
+    .estimate-submit {
+      min-block-size: 2.5rem;
+    }
   }
 </style>

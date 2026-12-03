@@ -1,0 +1,86 @@
+---
+import { ClipboardList, Phone } from "lucide-astro";
+import { businessContact } from "~/data/business";
+import type { Locale } from "~/i18n/config";
+import { messages } from "~/i18n/messages";
+import { homePath } from "~/i18n/routes";
+
+interface Props {
+  locale: Locale;
+  filled?: boolean;
+  compact?: boolean;
+}
+
+const { locale, filled = false, compact = false } = Astro.props;
+const copy = messages[locale].estimate;
+const phone = compact ? businessContact.phone : undefined;
+const previewPhone = compact && import.meta.env.DEV && !phone;
+const isCall = Boolean(phone || previewPhone);
+const label = isCall ? copy.call : compact ? copy.shortAction : copy.action;
+const Tag = previewPhone ? "span" : "a";
+---
+
+<Tag
+  class:list={["estimate-link", { filled, compact, "chrome-control": compact }]}
+  href={previewPhone ? undefined : phone ? `tel:${phone}` : homePath(locale, "contact")}
+  role={previewPhone ? "link" : undefined}
+  aria-disabled={previewPhone ? "true" : undefined}
+  title={previewPhone ? copy.phonePending : undefined}
+>
+  {
+    compact && (
+      <span class="estimate-icon" aria-hidden="true">
+        {isCall ? <Phone size={17} /> : <ClipboardList size={17} />}
+      </span>
+    )
+  }
+  {label}
+</Tag>
+
+<style>
+  .estimate-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--estimate-min-height, 2.75rem);
+    padding: 0.5rem var(--estimate-inline-padding, 1rem);
+    border: 2px solid var(--site-accent);
+    border-radius: 0.5rem;
+    color: var(--site-text-light);
+    font-size: var(--estimate-font-size, 0.875rem);
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    transition:
+      background-color var(--site-motion-duration) ease,
+      color var(--site-motion-duration) ease;
+  }
+
+  .estimate-link.filled,
+  .estimate-link:hover {
+    color: var(--site-text-dark);
+    background-color: var(--site-accent);
+  }
+
+  .estimate-link.filled:hover {
+    color: var(--site-text-light);
+    background-color: transparent;
+  }
+
+  .estimate-link.compact {
+    gap: 0.4375rem;
+    padding-inline: 0.75rem;
+    border: 0;
+    white-space: nowrap;
+  }
+
+  .estimate-link.compact:hover {
+    color: var(--site-text-light);
+    background-color: transparent;
+  }
+
+  .estimate-icon {
+    color: var(--site-accent);
+  }
+</style>

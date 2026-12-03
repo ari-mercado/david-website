@@ -1,0 +1,48 @@
+---
+import type { Locale } from "~/i18n/config";
+import { messages } from "~/i18n/messages";
+import { homePath } from "~/i18n/routes";
+import BaseLayout from "~/layouts/BaseLayout.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = messages[locale].contact;
+---
+
+<BaseLayout
+  locale={locale}
+  route={{ kind: "estimate-received" }}
+  title={copy.confirmationHeading}
+  description={copy.success}
+  noindex
+>
+  <section class="site-chrome confirmation" data-estimate-confirmation>
+    <div class="site-container">
+      <h1>{copy.confirmationHeading}</h1>
+      <p>{copy.success}</p>
+      <a href={homePath(locale)}>{copy.returnHome}</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .confirmation {
+    padding-block: var(--site-section-space);
+  }
+
+  h1 {
+    color: inherit;
+    font-size: var(--site-heading-size);
+  }
+
+  p {
+    margin-block: 0.75rem 1.25rem;
+  }
+
+  a {
+    color: var(--site-accent);
+  }
+</style>

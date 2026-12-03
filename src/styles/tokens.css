@@ -1,0 +1,32 @@
+:root {
+  --site-surface-dark: #181b1e;
+  --site-surface-raised: #252a2f;
+  --site-surface-muted: #f4f4f5;
+  --site-surface-light: #fff;
+  --site-text-dark: #181b1e;
+  --site-text-light: #fff;
+  --site-accent: #f60;
+  --site-accent-on-light: #a63f00;
+  --site-focus-on-dark: var(--site-accent);
+  --site-focus-on-light: var(--site-accent-on-light);
+  --site-focus-width: 3px;
+  --site-focus-offset: 4px;
+  --site-font:
+    poppins, system-ui, "Segoe UI", roboto, helvetica, arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --site-text-size: 1rem;
+  --site-text-line-height: 1.5;
+  --site-heading-size: clamp(2rem, 1.1rem + 4vw, 4rem);
+  --site-content-width: 75rem;
+  --site-gutter: clamp(1rem, 4vw, 2.5rem);
+  --site-section-space: clamp(3rem, 7vw, 6rem);
+  --site-card-gap: clamp(1rem, 2vw, 1.5rem);
+  --site-card-corners: var(--mask-corner-cut-circles-1);
+  --site-motion-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --site-motion-duration: 0ms;
+  }
+}

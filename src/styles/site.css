@@ -1,0 +1,48 @@
+html {
+  --site-header-height: calc(3.25rem + 1px);
+
+  scroll-padding-block-start: calc(var(--site-header-height) + 0.625rem);
+}
+
+.site-container {
+  width: min(calc(100% - 2 * var(--site-gutter)), var(--site-content-width));
+  margin-inline: auto;
+}
+
+.site-chrome {
+  --chrome-rule: rgb(255 255 255 / 72%);
+
+  color: var(--site-text-light);
+  background: linear-gradient(
+    110deg,
+    #1d2226,
+    var(--site-surface-dark) 55%,
+    #15191c
+  );
+}
+
+.chrome-control {
+  position: relative;
+  isolation: isolate;
+}
+
+.chrome-control::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0.3125rem 0;
+  border: 2px solid var(--site-accent);
+  border-radius: 0.5625rem;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 28%);
+  content: "";
+  pointer-events: none;
+  transition: background-color var(--site-motion-duration) ease;
+}
+
+a.chrome-control:hover::before {
+  background-color: var(--site-surface-raised);
+}
+
+.site-chrome :focus-visible {
+  outline: var(--site-focus-width) solid var(--site-focus-on-dark);
+  outline-offset: var(--site-focus-offset);
+}

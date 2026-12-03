@@ -1,0 +1,26 @@
+---
+import ImageGallery from "~/components/ImageGallery.astro";
+import EstimateCta from "~/components/layout/EstimateCta.astro";
+import ProjectMenu from "~/components/ProjectMenu.astro";
+import type { Locale } from "~/i18n/config";
+import { messages } from "~/i18n/messages";
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import type { ProjectDetailData } from "~/lib/projects.server";
+
+interface Props extends ProjectDetailData {
+  locale: Locale;
+}
+
+const { locale, project, projects } = Astro.props;
+---
+
+<BaseLayout
+  locale={locale}
+  route={{ kind: "project", slug: project.slug }}
+  title={project.title}
+  description={messages[locale].gallery.description(project.title)}
+>
+  <ProjectMenu locale={locale} currentProject={project.slug} projects={projects} />
+  <ImageGallery locale={locale} projectTitle={project.title} images={project.images} />
+  <EstimateCta locale={locale} />
+</BaseLayout>

@@ -1,0 +1,244 @@
+---
+import { Image } from "astro:assets";
+import { ArrowRight } from "lucide-astro";
+import collage from "~/assets/collage3.webp";
+import EstimateLink from "~/components/layout/EstimateLink.astro";
+import type { Locale } from "~/i18n/config";
+import { messages } from "~/i18n/messages";
+import { projectsPath } from "~/i18n/routes";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = messages[locale].home.hero;
+---
+
+<section class="site-chrome hero" id="header" aria-labelledby="hero-heading">
+  <div class="site-container hero-inner">
+    <div class="hero-copy">
+      <p class="hero-eyebrow">{copy.eyebrow}</p>
+      <h1 id="hero-heading">{copy.heading}</h1>
+      <p class="hero-description">{copy.description}</p>
+      <div class="hero-actions">
+        <EstimateLink locale={locale} filled />
+        <a class="projects-link" href={projectsPath(locale)}>
+          {copy.projects}
+          <ArrowRight size={16} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-media">
+    <Image
+      class="hero-photo"
+      src={collage}
+      alt={copy.imageAlt}
+      format="webp"
+      quality={82}
+      widths={[320, 480, 768, 1024, collage.width]}
+      sizes="(min-width: 60rem) 68vw, max(100vw, min(120vw, 84dvh))"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+</section>
+
+<style>
+  .hero {
+    --hero-height: min(70dvh, 100vw);
+
+    position: relative;
+    isolation: isolate;
+    background: radial-gradient(ellipse at 42% 0%, #343a42, transparent 52%),
+      linear-gradient(125deg, #252a30, var(--site-surface-dark) 44%);
+  }
+
+  .hero-inner {
+    --site-gutter: clamp(1rem, 5.9vw, 6rem);
+    --site-content-width: 80rem;
+
+    position: relative;
+    z-index: 1;
+    display: grid;
+    align-items: center;
+    min-block-size: var(--hero-height);
+  }
+
+  .hero-copy {
+    inline-size: min(100%, 33rem);
+    padding-block: clamp(2rem, 4.5vw, 4.5rem) 2rem;
+  }
+
+  .hero-eyebrow {
+    margin-block-end: 0.5rem;
+    color: var(--site-accent);
+    font-size: 0.875rem;
+    font-weight: 800;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    color: inherit;
+    font-size: clamp(2.1rem, 3.65vw, 4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .hero-description {
+    max-inline-size: 31ch;
+    margin-block-start: 0.75rem;
+    color: var(--site-text-light);
+    line-height: 1.55;
+  }
+
+  .hero-actions {
+    --hero-action-font-size: 0.8125rem;
+    --estimate-inline-padding: 0.625rem;
+    --estimate-font-size: var(--hero-action-font-size);
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-block-start: 1.25rem;
+  }
+
+  .projects-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--site-text-light);
+    border-radius: 0.5rem;
+    color: var(--site-text-light);
+    font-size: var(--hero-action-font-size);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color var(--site-motion-duration) ease;
+  }
+
+  .projects-link:hover {
+    background-color: var(--site-surface-raised);
+  }
+
+  .hero-media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero-photo {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  @media (width < 60rem) {
+    .hero-copy {
+      padding-block: clamp(1.5rem, 5vw, 3rem);
+    }
+
+    .hero-eyebrow {
+      color: #ff9552;
+    }
+
+    .hero-media::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgb(0 0 0 / 42%),
+        rgb(0 0 0 / 75%) 24%,
+        rgb(0 0 0 / 75%) 76%,
+        rgb(0 0 0 / 52%)
+      );
+      content: "";
+      pointer-events: none;
+    }
+  }
+
+  @media (width >= 60rem) {
+    .hero {
+      --hero-height: clamp(18.5rem, 29vw, 35rem);
+      --photo-angle: 11.75vw;
+    }
+
+    .hero-inner {
+      --site-content-width: 100%;
+    }
+
+    .hero-copy {
+      inline-size: min(31vw, 34rem);
+      padding-block: clamp(1.25rem, 2.2vw, 2.75rem);
+    }
+
+    .hero-eyebrow {
+      margin-block-end: 0.375rem;
+      font-size: clamp(0.75rem, 1.23vw, 0.9375rem);
+      letter-spacing: 0;
+    }
+
+    h1 {
+      line-height: 1;
+    }
+
+    .hero-description {
+      max-inline-size: 34ch;
+      margin-block-start: 0.625rem;
+      font-size: clamp(0.875rem, 1.32vw, 1.125rem);
+      line-height: 1.3;
+    }
+
+    .hero-actions {
+      --hero-action-font-size: clamp(0.625rem, 1vw, 0.875rem);
+      --hero-action-height: clamp(2.125rem, 3.32vw, 2.75rem);
+      --estimate-inline-padding: clamp(0.5rem, 0.75vw, 0.75rem);
+      --estimate-min-height: var(--hero-action-height);
+
+      gap: clamp(0.5rem, 1vw, 1rem);
+      margin-block-start: clamp(0.875rem, 1.65vw, 1.5rem);
+    }
+
+    .hero:lang(es) .hero-actions {
+      max-inline-size: 26vw;
+    }
+
+    .projects-link {
+      gap: 0.25rem;
+      min-block-size: var(--hero-action-height);
+      padding-inline: clamp(0.375rem, 0.65vw, 0.75rem);
+      line-height: 1.25;
+    }
+
+    .projects-link svg {
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+    }
+
+    .hero-media {
+      inset-inline-start: 32.25%;
+      clip-path: polygon(var(--photo-angle) 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .hero-media::before {
+      position: absolute;
+      inset: 0;
+      background: var(--site-text-light);
+      clip-path: polygon(
+        var(--photo-angle) 0,
+        calc(var(--photo-angle) + 4px) 0,
+        4px 100%,
+        0 100%
+      );
+      content: "";
+      pointer-events: none;
+    }
+  }
+</style>

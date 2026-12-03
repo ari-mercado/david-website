@@ -1,13 +1,22 @@
 ---
-import Services from "~/components/Services.astro";
 import About from "~/components/About.astro";
 import Contact from "~/components/Contact.astro";
-import Footer from "~/components/Footer.astro";
-import Header from "~/components/Header.astro";
+import HomeHero from "~/components/home/HomeHero.astro";
+import RecentWork from "~/components/home/RecentWork.astro";
+import ServiceAreas from "~/components/home/ServiceAreas.astro";
+import Services from "~/components/Services.astro";
+import type { Locale } from "~/i18n/config";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
 ---
 
-<Header />
-<Services />
-<About />
-<Contact />
-<Footer />
+<HomeHero locale={locale} />
+<Services locale={locale} />
+<RecentWork locale={locale} />
+<About locale={locale} />
+<ServiceAreas locale={locale} />
+<Contact locale={locale} />

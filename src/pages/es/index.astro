@@ -1,0 +1,11 @@
+---
+import LandingPage from "~/components/LandingPage.astro";
+import { messages } from "~/i18n/messages";
+import BaseLayout from "~/layouts/BaseLayout.astro";
+
+const { title, description } = messages.es.home;
+---
+
+<BaseLayout locale="es" route={{ kind: "home" }} title={title} description={description}>
+  <LandingPage locale="es" />
+</BaseLayout>

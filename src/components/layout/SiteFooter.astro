@@ -1,0 +1,104 @@
+---
+import Brand from "~/components/layout/Brand.astro";
+import SiteNav from "~/components/layout/SiteNav.astro";
+import SocialLinks from "~/components/layout/SocialLinks.astro";
+import { businessContact, businessName } from "~/data/business";
+import type { Locale } from "~/i18n/config";
+import { messages } from "~/i18n/messages";
+import type { SiteRoute } from "~/i18n/routes";
+
+interface Props {
+  locale: Locale;
+  route: SiteRoute;
+}
+
+const { locale, route } = Astro.props;
+const year = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Los_Angeles",
+  year: "numeric",
+}).format();
+---
+
+<footer class="site-chrome site-footer">
+  <div class="footer-inner">
+    <div class="footer-row">
+      <div class="footer-brand">
+        <Brand locale={locale} footer />
+      </div>
+      <div class="footer-navigation">
+        <SiteNav locale={locale} route={route} placement="footer" />
+      </div>
+      {
+        (import.meta.env.DEV || businessContact.profiles.length > 0) && (
+          <div class="footer-social"><SocialLinks locale={locale} /></div>
+        )
+      }
+    </div>
+    <p class="copyright">{messages[locale].copyright(businessName, year)}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-block-start: 1px solid var(--site-surface-raised);
+  }
+
+  .footer-inner {
+    width: min(calc(100% - 2 * clamp(1rem, 5.5vw, 5rem)), 80rem);
+    margin-inline: auto;
+  }
+
+  .footer-row {
+    display: grid;
+    align-items: center;
+    gap: 0.25rem;
+    padding-block: 0.625rem;
+  }
+
+  .footer-brand,
+  .footer-social {
+    display: flex;
+    justify-content: center;
+  }
+
+  .copyright {
+    max-inline-size: none;
+    padding-block: 0.75rem 1.625rem;
+    border-block-start: 1px solid var(--chrome-rule);
+    color: var(--site-text-light);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  @media (width >= 48rem) {
+    .footer-row {
+      grid-template-columns: 24% minmax(0, 56%) 20%;
+      gap: 0;
+    }
+
+    .footer-brand {
+      justify-content: start;
+      padding-inline-start: 0.875rem;
+    }
+
+    .footer-navigation,
+    .footer-social {
+      position: relative;
+    }
+
+    .footer-navigation::before,
+    .footer-social::before {
+      position: absolute;
+      inset-block: 0.4375rem;
+      inset-inline-start: 0;
+      inline-size: 1px;
+      background: var(--chrome-rule);
+      content: "";
+    }
+
+    .footer-social {
+      justify-content: end;
+      padding-inline-end: 0.25rem;
+    }
+  }
+</style>

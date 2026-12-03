@@ -1,17 +1,36 @@
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
+import { defaultLocale, locales } from "./src/i18n/config";
+
+const siteUrl = process.env.SITE_URL;
+const site = siteUrl && URL.canParse(siteUrl) ? new URL(siteUrl) : undefined;
+
+if (
+  siteUrl &&
+  (!site || site.href !== `${site.origin}/` || site.protocol !== "https:")
+) {
+  throw new Error(
+    "SITE_URL must be an HTTPS origin without credentials, a path, query, or fragment.",
+  );
+}
 
 export default defineConfig({
-  site: "https://mysite.com",
+  site: site?.origin,
+  i18n: {
+    locales: [...locales],
+    defaultLocale,
+    routing: { prefixDefaultLocale: false },
+  },
   devToolbar: {
     enabled: false,
   },
-  integrations: [sitemap()],
+  integrations: site
+    ? [
+        sitemap({
+          filter: (page) =>
+            !new URL(page).pathname.endsWith("/estimate-received/"),
+        }),
+      ]
+    : [],
   prefetch: true,
-  vite: {
-    ssr: {
-      noExternal: ["smartypants"],
-    },
-  },
 });
-

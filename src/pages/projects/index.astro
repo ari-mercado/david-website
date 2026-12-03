@@ -1,18 +1,3 @@
 ---
 return Astro.redirect("/projects/ashley_pisos_y_bano", 301);
 ---
-
-<!-- ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import ImageGallery from "../../components/ImageGallery.astro";
-import ProjectMenu from "../../components/ProjectMenu.astro";
-import { getProjectData, getProjectNames } from "../../utils/api";
-
-const [project] = await getProjectData(["pavers"]);
-console.log("project", project);
----
-
-<BaseLayout title={"projects"}>
-  <ProjectMenu />
-  <ImageGallery imageData={project.imageData} />
-</BaseLayout> -->

@@ -26,5 +26,4 @@ function initReveals() {
   });
 }
 
-document.addEventListener("astro:page-load", initReveals);
 initReveals();

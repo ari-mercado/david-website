@@ -1,0 +1,241 @@
+---
+import { ArrowRight } from "lucide-astro";
+import { featuredProjects } from "~/data/projects";
+import type { Locale } from "~/i18n/config";
+import { messages } from "~/i18n/messages";
+import { projectPath, projectsPath } from "~/i18n/routes";
+import { galleryThumbnail } from "~/lib/project-images";
+import { getProjectCatalog } from "~/lib/projects.server";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = messages[locale].home.recentWork;
+const catalog = await getProjectCatalog();
+const cards = featuredProjects.map(({ slug, photoId, label }) => {
+  const project = catalog.find((entry) => entry.slug === slug);
+  const photo = project?.images.find((image) => image.publicId === photoId);
+  if (!photo) {
+    throw new Error(`Missing Recent Work photo "${photoId}" for "${slug}".`);
+  }
+  return { slug, label: copy.labels[label], photo, ...galleryThumbnail(photo) };
+});
+---
+
+<section id="recent-work" class="site-chrome recent-work" aria-labelledby="recent-work-heading">
+  <div class="site-container recent-layout">
+    <div class="recent-copy">
+      <p class="recent-eyebrow">{copy.eyebrow}</p>
+      <h2 id="recent-work-heading">{copy.heading}</h2>
+      <p class="recent-description">{copy.introduction}</p>
+      <a class="recent-cta" href={projectsPath(locale)}>
+        {copy.projects}
+        <ArrowRight size={15} aria-hidden="true" />
+      </a>
+    </div>
+
+    <ul class="recent-grid" role="list">
+      {
+        cards.map(({ slug, label, photo, src, srcset }) => (
+          <li>
+            <a class="recent-card" href={projectPath(locale, slug)}>
+              <img
+                src={src}
+                srcset={srcset}
+                sizes="(min-width: 64rem) 21vw, (min-width: 22.5rem) 46vw, 90vw"
+                width={photo.width}
+                height={photo.height}
+                loading="lazy"
+                decoding="async"
+                alt=""
+              />
+              <span class="recent-label">{label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .recent-work {
+    --site-gutter: clamp(1.25rem, 5.65vw, 4.5rem);
+    --site-content-width: 80rem;
+
+    padding-block: clamp(1.5rem, 4.5vw, 2.5rem);
+    background: radial-gradient(ellipse at 33% 0%, #272b30, transparent 60%),
+      var(--site-surface-dark);
+  }
+
+  .recent-layout {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .recent-eyebrow {
+    color: var(--site-accent);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    margin-block-start: 0.125rem;
+    color: inherit;
+    font-size: clamp(1.75rem, 2.65vw, 2.375rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+  }
+
+  .recent-description {
+    max-inline-size: 42ch;
+    margin-block-start: 0.3125rem;
+    font-size: clamp(0.875rem, 1.27vw, 0.9375rem);
+    line-height: 1.35;
+  }
+
+  .recent-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3125rem;
+    min-block-size: 2rem;
+    margin-block-start: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    border: 1.5px solid var(--site-accent);
+    border-radius: 0.5rem;
+    color: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .recent-cta:hover {
+    background: var(--site-surface-raised);
+  }
+
+  .recent-cta svg {
+    flex: none;
+  }
+
+  .recent-grid {
+    display: grid;
+    gap: 0.875rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .recent-card {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border: 4px solid var(--site-surface-light);
+    border-radius: 0.75rem;
+    background: var(--site-surface-raised);
+    box-shadow: 0 0.375rem 0.75rem rgb(0 0 0 / 36%);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .recent-card img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .recent-card:is(:hover, :focus-visible) {
+    z-index: 1;
+    border-color: var(--site-accent);
+  }
+
+  .recent-label {
+    position: absolute;
+    inset-block-end: 0.5rem;
+    inset-inline-start: 0.5rem;
+    max-inline-size: calc(100% - 1rem);
+    padding: 0.375rem 0.5625rem;
+    border-radius: 0.375rem;
+    background: #cc4d00;
+    color: var(--site-text-light);
+    font-size: clamp(0.6875rem, 1.12vw, 0.875rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  @media (width >= 22.5rem) {
+    .recent-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .recent-work {
+      --card-skew: 16deg;
+      --card-tilt: 4deg;
+
+      padding-block: clamp(0.75rem, 1.3vw, 1.5rem);
+    }
+
+    .recent-layout {
+      grid-template-columns: minmax(0, 20%) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(1.25rem, 2vw, 2.5rem);
+    }
+
+    .recent-description {
+      font-size: clamp(0.8125rem, 1.27vw, 0.9375rem);
+      line-height: 1.2;
+    }
+
+    .recent-cta {
+      gap: 0.25rem;
+      min-block-size: 1.75rem;
+      padding-inline: 0.625rem;
+    }
+
+    .recent-cta svg {
+      inline-size: 0.8125rem;
+      block-size: 0.8125rem;
+    }
+
+    .recent-grid {
+      display: flex;
+      gap: 0;
+      margin-inline-end: clamp(-1.25rem, -1.55vw, -0.5rem);
+    }
+
+    .recent-grid li {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    .recent-grid li + li {
+      margin-inline-start: clamp(-1.5rem, -1.9vw, -0.875rem);
+    }
+
+    .recent-card {
+      aspect-ratio: 29 / 20;
+      transform: skewX(calc(-1 * var(--card-skew))) rotate(calc(-1 * var(--card-tilt)));
+    }
+
+    .recent-card img {
+      transform: rotate(var(--card-tilt)) skewX(var(--card-skew)) scale(1.2);
+    }
+
+    .recent-label {
+      inset-inline-start: 0.75rem;
+      max-inline-size: calc(100% - 1.5rem);
+      padding-inline: 0.4375rem;
+      transform: rotate(var(--card-tilt)) skewX(var(--card-skew));
+    }
+  }
+</style>

@@ -1,36 +1,14 @@
 ---
 import type { GetStaticPaths } from "astro";
-import type { ProjectImage } from "../../utils/types";
+import ProjectDetail from "~/components/projects/ProjectDetail.astro";
+import { defaultLocale } from "~/i18n/config";
+import {
+  getProjectStaticPaths,
+  type ProjectDetailData,
+} from "~/lib/projects.server";
 
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import ImageGallery from "../../components/ImageGallery.astro";
-import { getProjectData, getProjectNames } from "../../utils/api";
-import ProjectMenu from "../../components/ProjectMenu.astro";
-
-export const getStaticPaths = (async () => {
-  const projectNames = await getProjectNames();
-  const projects = await getProjectData(projectNames);
-
-  return projects.map((project) => {
-    const { projectName, imageData } = project;
-    return {
-      params: { projects: projectName },
-      props: { projectName, imageData },
-    };
-  });
-}) satisfies GetStaticPaths;
-
-interface Props {
-  projectName: string;
-  imageData: ProjectImage[];
-}
-
-const { projectName, imageData } = Astro.props as Props;
-
-const projectNames = await getProjectNames();
+export const getStaticPaths = getProjectStaticPaths satisfies GetStaticPaths;
+type Props = ProjectDetailData;
 ---
 
-<BaseLayout title={projectName}>
-  <ProjectMenu currentProject={projectName} projectNames={projectNames} />
-  <ImageGallery imageData={imageData} />
-</BaseLayout>
+<ProjectDetail locale={defaultLocale} {...Astro.props} />

@@ -1,0 +1,105 @@
+---
+import { Facebook, Instagram, Play } from "lucide-astro";
+import { businessContact } from "~/data/business";
+import type { Locale } from "~/i18n/config";
+import { messages } from "~/i18n/messages";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const platforms = [
+  { platform: "instagram", label: "Instagram" },
+  { platform: "facebook", label: "Facebook" },
+  { platform: "youtube", label: "YouTube" },
+] as const;
+const controls = platforms
+  .map((item) => ({
+    ...item,
+    url: businessContact.profiles.find(
+      ({ platform }) => platform === item.platform,
+    )?.url,
+  }))
+  .filter(({ url }) => url || import.meta.env.DEV);
+---
+
+<ul class="social-links">
+  {
+    controls.map(({ platform, label, url }) => {
+      const Tag = url ? "a" : "span";
+      return (
+        <li>
+          <Tag
+            class="social-control"
+            href={url}
+            aria-label={label}
+            role={url ? undefined : "link"}
+            aria-disabled={url ? undefined : "true"}
+            title={url ? undefined : messages[locale].navigation.linkPending}
+          >
+            <span class:list={["social-icon", platform]} aria-hidden="true">
+              {platform === "instagram" && <Instagram size={22} />}
+              {platform === "facebook" && <Facebook size={17} fill="currentColor" strokeWidth={0} />}
+              {platform === "youtube" && <Play size={12} fill="currentColor" strokeWidth={0} />}
+            </span>
+          </Tag>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .social-links {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 0;
+  }
+
+  .social-control {
+    display: grid;
+    place-items: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    color: var(--site-accent);
+  }
+
+  a.social-control:hover {
+    color: var(--site-text-light);
+  }
+
+  .social-icon {
+    display: grid;
+    place-items: center;
+  }
+
+  .facebook,
+  .youtube {
+    color: var(--site-surface-dark);
+    background: var(--site-accent);
+  }
+
+  .facebook {
+    inline-size: 1.4375rem;
+    block-size: 1.4375rem;
+    border-radius: 50%;
+  }
+
+  .youtube {
+    inline-size: 1.5625rem;
+    block-size: 1.125rem;
+    border-radius: 0.3125rem;
+  }
+
+  a.social-control:hover .facebook,
+  a.social-control:hover .youtube {
+    background: var(--site-text-light);
+  }
+</style>
