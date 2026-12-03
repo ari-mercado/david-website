@@ -9,26 +9,32 @@ interface Props {
   locale: Locale;
   filled?: boolean;
   compact?: boolean;
+  preferPhone?: boolean;
 }
 
-const { locale, filled = false, compact = false } = Astro.props;
+const {
+  locale,
+  filled = false,
+  compact = false,
+  preferPhone = false,
+} = Astro.props;
 const copy = messages[locale].estimate;
-const phone = compact ? businessContact.phone : undefined;
-const previewPhone = compact && import.meta.env.DEV && !phone;
+const phone = compact || preferPhone ? businessContact.phone : undefined;
+const previewPhone = (compact || preferPhone) && import.meta.env.DEV && !phone;
 const isCall = Boolean(phone || previewPhone);
 const label = isCall ? copy.call : compact ? copy.shortAction : copy.action;
 const Tag = previewPhone ? "span" : "a";
 ---
 
 <Tag
-  class:list={["estimate-link", { filled, compact, "chrome-control": compact }]}
+  class:list={["estimate-link", { filled, compact, "chrome-control": compact, "with-icon": compact || (preferPhone && isCall) }]}
   href={previewPhone ? undefined : phone ? `tel:${phone}` : homePath(locale, "contact")}
   role={previewPhone ? "link" : undefined}
   aria-disabled={previewPhone ? "true" : undefined}
   title={previewPhone ? copy.phonePending : undefined}
 >
   {
-    compact && (
+    (compact || (preferPhone && isCall)) && (
       <span class="estimate-icon" aria-hidden="true">
         {isCall ? <Phone size={17} /> : <ClipboardList size={17} />}
       </span>
@@ -69,10 +75,13 @@ const Tag = previewPhone ? "span" : "a";
   }
 
   .estimate-link.compact {
-    gap: 0.4375rem;
     padding-inline: 0.75rem;
     border: 0;
     white-space: nowrap;
+  }
+
+  .estimate-link.with-icon {
+    gap: 0.4375rem;
   }
 
   .estimate-link.compact:hover {
@@ -82,5 +91,9 @@ const Tag = previewPhone ? "span" : "a";
 
   .estimate-icon {
     color: var(--site-accent);
+  }
+
+  .estimate-link.filled .estimate-icon {
+    color: inherit;
   }
 </style>

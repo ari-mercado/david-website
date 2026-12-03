@@ -1,5 +1,9 @@
 import { z } from "astro/zod";
-import { type ProjectSummary, projectDefinitions } from "~/data/projects";
+import {
+  type ProjectCategory,
+  type ProjectSummary,
+  projectDefinitions,
+} from "~/data/projects";
 
 export interface ProjectImage {
   publicId: string;
@@ -11,7 +15,9 @@ export interface ProjectImage {
 export interface Project extends ProjectSummary {
   assetFolder: string;
   cover: ProjectImage;
+  listingPhoto: ProjectImage;
   images: readonly ProjectImage[];
+  categories: readonly ProjectCategory[];
 }
 
 interface CloudinarySource {
@@ -184,32 +190,59 @@ export async function loadProjectCatalog(
   }
 
   const projects = await Promise.all(
-    projectDefinitions.map(async ({ slug, title, coverId, minimumPhotos }) => {
-      const assetFolder = `projects/${slug}`;
-      const resources = await readPages(
-        `photos in "${assetFolder}"`,
-        resourcePage,
-        (cursor) => source.listResources(assetFolder, cursor),
-      );
-      const images = resources
-        .filter(
-          (resource) =>
-            resource.resource_type === "image" && resource.type === "upload",
-        )
-        .map((resource) => readPhoto(resource, source.cloudName, assetFolder));
-      if (images.length < minimumPhotos) {
-        throw new Error(
-          `Cloudinary returned ${images.length} photos for "${assetFolder}". Expected at least ${minimumPhotos}.`,
+    projectDefinitions.map(
+      async ({
+        slug,
+        title,
+        coverId,
+        listingPhotoId,
+        minimumPhotos,
+        categories,
+      }) => {
+        const assetFolder = `projects/${slug}`;
+        const resources = await readPages(
+          `photos in "${assetFolder}"`,
+          resourcePage,
+          (cursor) => source.listResources(assetFolder, cursor),
         );
-      }
-      const cover = images.find((image) => image.publicId === coverId);
-      if (!cover) {
-        throw new Error(
-          `Cloudinary cover "${coverId}" is missing from "${assetFolder}".`,
-        );
-      }
-      return { slug, title, assetFolder, images, cover };
-    }),
+        const images = resources
+          .filter(
+            (resource) =>
+              resource.resource_type === "image" && resource.type === "upload",
+          )
+          .map((resource) =>
+            readPhoto(resource, source.cloudName, assetFolder),
+          );
+        if (images.length < minimumPhotos) {
+          throw new Error(
+            `Cloudinary returned ${images.length} photos for "${assetFolder}". Expected at least ${minimumPhotos}.`,
+          );
+        }
+        const cover = images.find((image) => image.publicId === coverId);
+        if (!cover) {
+          throw new Error(
+            `Cloudinary cover "${coverId}" is missing from "${assetFolder}".`,
+          );
+        }
+        const listingPhoto = listingPhotoId
+          ? images.find((image) => image.publicId === listingPhotoId)
+          : cover;
+        if (!listingPhoto) {
+          throw new Error(
+            `Cloudinary listing photo "${listingPhotoId}" is missing from "${assetFolder}".`,
+          );
+        }
+        return {
+          slug,
+          title,
+          assetFolder,
+          images,
+          cover,
+          listingPhoto,
+          categories,
+        };
+      },
+    ),
   );
 
   const seenImages = new Set<string>();

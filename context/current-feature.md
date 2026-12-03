@@ -37,4 +37,8 @@
 
 **Status:** In progress. The bilingual homepage sections are implemented. Contact is in UI preview mode while the estimate recipient and business phone are pending. Social URLs remain an owner input. [Homepage feature record](features/04-homepage.md)
 
+## Phase 6 · Projects listing and details
+
+**Status:** The bilingual listing is complete and ready for review. It uses the approved Projects reference, all 12 existing galleries, and accessible category filters. The detail-page redesign is the next Projects step. [Projects feature record](features/05-projects.md)
+
 Owner confirmations for the business details and deployment settings are tracked in the [audit](codebase-audit.md).

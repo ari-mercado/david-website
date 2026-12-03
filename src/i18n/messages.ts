@@ -1,3 +1,4 @@
+import type { ProjectCategory } from "~/data/projects";
 import type { Locale } from "./config";
 
 interface Messages {
@@ -79,6 +80,14 @@ interface Messages {
     previewUnavailable: string;
     confirmationHeading: string;
     returnHome: string;
+  };
+  projects: {
+    heading: string;
+    introduction: string;
+    imageAlt: string;
+    filterLabel: string;
+    filters: Record<"all" | ProjectCategory, string>;
+    results: string;
   };
   copyright: (name: string, year: string) => string;
   gallery: {
@@ -202,6 +211,21 @@ export const messages = {
         "Estimate submissions are unavailable during this preview.",
       confirmationHeading: "Estimate request received",
       returnHome: "Back to homepage",
+    },
+    projects: {
+      heading: "Our Projects",
+      introduction:
+        "A look at some of our recent construction and remodeling projects throughout Orange County.",
+      imageAlt: "Remodeled kitchen in the Laguna Hills House Remodel project",
+      filterLabel: "Filter projects by type",
+      filters: {
+        all: "All Projects",
+        kitchens: "Kitchens",
+        bathrooms: "Bathrooms",
+        "home-renovations": "Home Renovations",
+        "exterior-work": "Exterior Work",
+      },
+      results: "{count} projects shown",
     },
     copyright: (name, year) => `© ${year} ${name}. All Rights Reserved.`,
     gallery: {
@@ -327,6 +351,22 @@ export const messages = {
         "Las solicitudes de presupuesto no están disponibles durante esta vista previa.",
       confirmationHeading: "Solicitud de presupuesto recibida",
       returnHome: "Volver a la página principal",
+    },
+    projects: {
+      heading: "Nuestros proyectos",
+      introduction:
+        "Conoce algunos de nuestros proyectos recientes de construcción y remodelación en todo el condado de Orange.",
+      imageAlt:
+        "Cocina renovada en el proyecto de remodelación de Laguna Hills",
+      filterLabel: "Filtrar proyectos por tipo",
+      filters: {
+        all: "Todos los proyectos",
+        kitchens: "Cocinas",
+        bathrooms: "Baños",
+        "home-renovations": "Renovaciones de viviendas",
+        "exterior-work": "Trabajos exteriores",
+      },
+      results: "Se muestran {count} proyectos",
     },
     copyright: (name, year) =>
       `© ${year} ${name}. Todos los derechos reservados.`,

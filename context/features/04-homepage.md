@@ -28,7 +28,7 @@ The 29-page build passed, and focused Biome and Stylelint checks passed. Chrome 
 
 - [x] The section sits directly after Our Services. It follows the reference's dark band, outlined Projects button, and overlapping, angled cards with white borders and orange labels on desktop. On narrower screens the cards remain flat and separate.
 - [x] Each card uses a verified photo from its linked project. The captions describe the work without asserting dates. The cards and button use the corresponding English or Spanish routes.
-- [x] The 29-page build and focused Biome and Stylelint checks passed. Chrome verified photo delivery and card layouts in both languages at 320, 390, 768, 1024 and 1440 px. The linked galleries contain the selected photos. View All Projects uses the existing route, which redirects to the first project until the listing is built.
+- [x] The 29-page build and focused Biome and Stylelint checks passed. Chrome verified photo delivery and card layouts in both languages at 320, 390, 768, 1024 and 1440 px. The linked galleries contain the selected photos. View All Projects leads to the [Projects listing](05-projects.md) in the current language.
 
 The follow-up shortened the desktop band, widened the photo row, increased the card angle and overlap, and tightened the button to better match the reference. A subsequent live build and Chrome checks at 320, 390, 768, 1024 and 1440 px verified the updated layout in both languages. At 1024 px the English band is approximately 162 px tall, compared with 166 px in the mockup.
 
