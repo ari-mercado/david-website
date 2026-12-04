@@ -11,17 +11,19 @@
     "check": "astro check && biome check",
     "check:fix": "astro check && biome check --write",
     "stylelint": "stylelint '**/*.{astro,css}'",
-    "stylelint:fix": "stylelint '**/*.{astro,css}' --fix"
+    "stylelint:fix": "stylelint '**/*.{astro,css}' --fix",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.6",
     "@astrojs/sitemap": "^3.7.0",
-    "@fancyapps/ui": "^6.1.8",
+    "@astrojs/vercel": "^8.2.11",
     "@fontsource/poppins": "^5.2.7",
     "astro": "^5.16.11",
     "cloudinary": "^2.9.0",
     "lucide-astro": "^0.556.0",
-    "open-props": "^1.7.17"
+    "open-props": "^1.7.17",
+    "photoswipe": "^5.4.4"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.11",

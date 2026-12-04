@@ -1,16 +1,11 @@
 import { getSecret } from "astro:env/server";
 import { v2 as cloudinary } from "cloudinary";
-import { type ProjectSummary, projectDefinitions } from "~/data/projects";
+import { projectDefinitions } from "~/data/projects";
 import { loadProjectCatalog, type Project } from "./project-catalog";
 
 const pageSize = 50;
 export const projectPhotosEnabled = false;
 let catalog: Promise<readonly Project[]> | undefined;
-
-export interface ProjectDetailData {
-  project: Project;
-  projects: readonly ProjectSummary[];
-}
 
 async function fetchCatalog() {
   if (!projectPhotosEnabled) {
@@ -62,14 +57,4 @@ export function getProjectCatalog() {
     throw error;
   });
   return catalog;
-}
-
-export async function getProjectStaticPaths() {
-  const catalog = await getProjectCatalog();
-  const projects = catalog.map(({ slug, title }) => ({ slug, title }));
-
-  return catalog.map((project) => ({
-    params: { projects: project.slug },
-    props: { project, projects } satisfies ProjectDetailData,
-  }));
 }

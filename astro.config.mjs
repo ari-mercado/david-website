@@ -1,6 +1,8 @@
 import sitemap from "@astrojs/sitemap";
+import vercel from "@astrojs/vercel";
 import { defineConfig } from "astro/config";
 import { defaultLocale, locales } from "./src/i18n/config";
+import { portfolioSettings } from "./src/lib/portfolio-settings";
 
 const siteUrl = process.env.SITE_URL;
 const site = siteUrl && URL.canParse(siteUrl) ? new URL(siteUrl) : undefined;
@@ -15,6 +17,15 @@ if (
 }
 
 export default defineConfig({
+  adapter: vercel({
+    isr: {
+      expiration: portfolioSettings.revalidateSeconds,
+      exclude: [
+        "/projects/[project]/[...rest]",
+        "/es/projects/[project]/[...rest]",
+      ],
+    },
+  }),
   site: site?.origin,
   i18n: {
     locales: [...locales],
@@ -32,5 +43,6 @@ export default defineConfig({
         }),
       ]
     : [],
+  vite: { optimizeDeps: { include: ["photoswipe"] } },
   prefetch: true,
 });

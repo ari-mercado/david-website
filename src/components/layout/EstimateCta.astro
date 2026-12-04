@@ -1,24 +1,23 @@
 ---
 import EstimateLink from "~/components/layout/EstimateLink.astro";
 import type { Locale } from "~/i18n/config";
-import { messages } from "~/i18n/messages";
 
 interface Props {
   locale: Locale;
-  listing?: boolean;
+  heading: string;
+  description: string;
 }
 
-const { locale, listing = false } = Astro.props;
-const { heading, description } = messages[locale].estimate;
+const { locale, heading, description } = Astro.props;
 ---
 
-<section class:list={["site-chrome estimate-cta", { "estimate-listing": listing }]} aria-labelledby="estimate-heading">
+<section class="site-chrome estimate-cta" aria-labelledby="estimate-heading">
   <div class="site-container cta-inner">
     <div class="cta-copy">
-      <div class="cta-title"><h2 id="estimate-heading">{heading}</h2></div>
+      <h2 id="estimate-heading">{heading}</h2>
       <p>{description}</p>
     </div>
-    <div class="cta-action"><EstimateLink locale={locale} filled preferPhone={listing} /></div>
+    <EstimateLink {locale} filled />
   </div>
 </section>
 
@@ -47,70 +46,4 @@ const { heading, description } = messages[locale].estimate;
     font-size: var(--site-text-size);
   }
 
-  .estimate-listing {
-    --site-gutter: clamp(1.25rem, 7.5vw, 5.5rem);
-
-    padding-block: clamp(1.25rem, 2vw, 2.25rem);
-    background: radial-gradient(ellipse at 55% 10%, #2c3136, var(--site-surface-dark) 80%);
-  }
-
-  .estimate-listing h2 {
-    max-inline-size: 10.5ch;
-    font-size: clamp(1.875rem, 3.3vw, 2.75rem);
-    font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: -0.04em;
-    text-wrap: wrap;
-  }
-
-  .estimate-listing p {
-    max-inline-size: 34ch;
-    line-height: 1.3;
-  }
-
-  .estimate-listing:lang(es) h2 {
-    max-inline-size: 13ch;
-  }
-
-  .estimate-listing .cta-action {
-    --estimate-font-size: clamp(0.9375rem, 1.65vw, 1.125rem);
-    --estimate-min-height: 3rem;
-
-    display: grid;
-    min-inline-size: 11.5rem;
-  }
-
-  @media (width >= 64rem) {
-    .estimate-listing .cta-inner {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-    }
-
-    .estimate-listing .cta-copy {
-      display: grid;
-      grid-template-columns: 46% minmax(0, 1fr);
-      align-items: center;
-      gap: clamp(1.75rem, 4.3vw, 4rem);
-    }
-
-    .estimate-listing .cta-title {
-      position: relative;
-      padding-inline-end: 2rem;
-    }
-
-    .estimate-listing .cta-title::after {
-      position: absolute;
-      inset-block: 0.25rem;
-      inset-inline-end: 0.5rem;
-      inline-size: 0.3125rem;
-      background: var(--site-accent);
-      transform: skewX(-20deg);
-      content: "";
-    }
-
-    .estimate-listing p {
-      margin-block-start: 0;
-    }
-  }
 </style>

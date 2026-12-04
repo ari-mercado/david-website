@@ -1,7 +1,7 @@
 ---
 import type { Locale } from "~/i18n/config";
 import { messages } from "~/i18n/messages";
-import { homeProjectLinksEnabled, navigationLinks } from "~/i18n/navigation";
+import { navigationLinks } from "~/i18n/navigation";
 import type { SiteRoute } from "~/i18n/routes";
 
 interface Props {
@@ -13,7 +13,6 @@ interface Props {
 const { locale, route, placement } = Astro.props;
 const links = navigationLinks(locale);
 const copy = messages[locale].navigation;
-const projectLinkCurrent = route.kind === "projects" ? "page" : "location";
 ---
 
 <nav
@@ -23,18 +22,13 @@ const projectLinkCurrent = route.kind === "projects" ? "page" : "location";
   <ul>
     {
       links.map(({ name, href, section }) => {
-        const isProjects = section === "projects";
-        const disabled = isProjects && route.kind === "home" && !homeProjectLinksEnabled;
-        const projectsActive = isProjects &&
-          (route.kind === "projects" || route.kind === "project");
+        const projectsActive = section === "projects" && route.kind === "projects";
 
         return (
           <li>
             <a
-              href={disabled ? undefined : href}
-              role={disabled ? "link" : undefined}
-              aria-disabled={disabled ? "true" : undefined}
-              aria-current={projectsActive ? projectLinkCurrent : undefined}
+              href={href}
+              aria-current={projectsActive ? "page" : undefined}
             >
               {name}
             </a>

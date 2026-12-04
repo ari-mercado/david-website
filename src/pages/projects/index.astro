@@ -1,5 +1,9 @@
 ---
 import ProjectListing from "~/components/projects/ProjectListing.astro";
+import { loadPortfolioPage } from "~/lib/portfolio.server";
+
+export const prerender = false;
+const catalog = await loadPortfolioPage(Astro.response);
 ---
 
-<ProjectListing locale="en" />
+<ProjectListing locale="en" {catalog} />

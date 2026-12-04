@@ -1,12 +1,10 @@
 ---
 import { ArrowRight } from "lucide-astro";
-import { featuredProjects } from "~/data/projects";
+import { homePhotos } from "~/data/home-photos";
 import type { Locale } from "~/i18n/config";
 import { messages } from "~/i18n/messages";
-import { homeProjectLinksEnabled } from "~/i18n/navigation";
-import { projectPath, projectsPath } from "~/i18n/routes";
-import { galleryThumbnail } from "~/lib/project-images";
-import { getProjectCatalog, projectPhotosEnabled } from "~/lib/projects.server";
+import { projectsPath } from "~/i18n/routes";
+import { photoSources, photoUrl } from "~/lib/portfolio-layout";
 
 interface Props {
   locale: Locale;
@@ -14,50 +12,39 @@ interface Props {
 
 const { locale } = Astro.props;
 const copy = messages[locale].home.recentWork;
-const catalog = await getProjectCatalog();
-const cards = (projectPhotosEnabled ? featuredProjects : []).map(
-  ({ slug, photoId, label }) => {
-    const project = catalog.find((entry) => entry.slug === slug);
-    const photo = project?.images.find((image) => image.publicId === photoId);
-    if (!photo) {
-      throw new Error(`Missing Recent Work photo "${photoId}" for "${slug}".`);
-    }
-    return {
-      slug,
-      label: copy.labels[label],
-      photo,
-      ...galleryThumbnail(photo),
-    };
-  },
-);
+const cards = Object.entries(copy.labels).map(([key, label]) => {
+  const photo = homePhotos[key as keyof typeof copy.labels];
+  return {
+    label,
+    photo,
+    src: photoUrl(photo, 520),
+    srcset: photoSources(photo),
+  };
+});
 ---
 
 <section id="recent-work" class="site-chrome recent-work" aria-labelledby="recent-work-heading">
-  <div class:list={["site-container", "recent-layout", { "with-photos": cards.length > 0 }]}>
+  <div class="site-container recent-layout">
     <div class="recent-copy">
       <p class="recent-eyebrow">{copy.eyebrow}</p>
       <h2 id="recent-work-heading">{copy.heading}</h2>
       <p class="recent-description">{copy.introduction}</p>
       <a
         class="recent-cta"
-        href={homeProjectLinksEnabled ? projectsPath(locale) : undefined}
-        role={homeProjectLinksEnabled ? undefined : "link"}
-        aria-disabled={homeProjectLinksEnabled ? undefined : "true"}
+        href={projectsPath(locale)}
       >
         {copy.projects}
         <ArrowRight size={15} aria-hidden="true" />
       </a>
     </div>
 
-    {cards.length > 0 && <ul class="recent-grid" role="list">
+    <ul class="recent-grid" role="list">
       {
-        cards.map(({ slug, label, photo, src, srcset }) => (
+        cards.map(({ label, photo, src, srcset }) => (
           <li>
             <a
               class="recent-card"
-              href={homeProjectLinksEnabled ? projectPath(locale, slug) : undefined}
-              role={homeProjectLinksEnabled ? undefined : "link"}
-              aria-disabled={homeProjectLinksEnabled ? undefined : "true"}
+              href={projectsPath(locale)}
             >
               <img
                 src={src}
@@ -74,7 +61,7 @@ const cards = (projectPhotosEnabled ? featuredProjects : []).map(
           </li>
         ))
       }
-    </ul>}
+    </ul>
   </div>
 </section>
 
@@ -91,10 +78,6 @@ const cards = (projectPhotosEnabled ? featuredProjects : []).map(
   .recent-layout {
     display: grid;
     gap: 1.25rem;
-  }
-
-  .recent-layout:not(.with-photos) .recent-copy {
-    max-inline-size: 34rem;
   }
 
   .recent-eyebrow {
@@ -208,7 +191,7 @@ const cards = (projectPhotosEnabled ? featuredProjects : []).map(
       --card-tilt: 4deg;
     }
 
-    .recent-layout.with-photos {
+    .recent-layout {
       grid-template-columns: minmax(0, 20%) minmax(0, 1fr);
       align-items: center;
       gap: clamp(1.25rem, 2vw, 2.5rem);

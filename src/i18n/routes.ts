@@ -6,8 +6,7 @@ type HomeSection = "header" | "services" | "about" | "contact";
 export type SiteRoute =
   | { kind: "home" }
   | { kind: "estimate-received" }
-  | { kind: "projects" }
-  | { kind: "project"; slug: string };
+  | { kind: "projects" };
 
 export function homePath(locale: Locale, section?: HomeSection) {
   const path = getRelativeLocaleUrl(
@@ -26,10 +25,6 @@ export function estimateReceivedPath(locale: Locale) {
   return getRelativeLocaleUrl(locale, "estimate-received");
 }
 
-export function projectPath(locale: Locale, slug: string) {
-  return getRelativeLocaleUrl(locale, `projects/${encodeURIComponent(slug)}`);
-}
-
 export function sitePath(locale: Locale, route: SiteRoute) {
   switch (route.kind) {
     case "home":
@@ -38,7 +33,5 @@ export function sitePath(locale: Locale, route: SiteRoute) {
       return estimateReceivedPath(locale);
     case "projects":
       return projectsPath(locale);
-    case "project":
-      return projectPath(locale, route.slug);
   }
 }

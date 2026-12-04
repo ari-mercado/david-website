@@ -1,10 +1,10 @@
 ---
 import { BadgeCheck, MessagesSquare, Target, UsersRound } from "lucide-astro";
 import { businessName } from "~/data/business";
+import { homePhotos } from "~/data/home-photos";
 import type { Locale } from "~/i18n/config";
 import { messages } from "~/i18n/messages";
-import { galleryThumbnail } from "~/lib/project-images";
-import { getProjectCatalog, projectPhotosEnabled } from "~/lib/projects.server";
+import { photoSources, photoUrl } from "~/lib/portfolio-layout";
 
 interface Props {
   locale: Locale;
@@ -12,18 +12,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const copy = messages[locale].home.about;
-const catalog = await getProjectCatalog();
-const project = catalog.find(({ slug }) => slug === "ashley_pisos_y_bano");
-const photo = project?.images.find(
-  ({ publicId }) => publicId === "IMG_7301_odq5gz",
-);
-if (projectPhotosEnabled && !photo) {
-  throw new Error(
-    'Missing About photo "IMG_7301_odq5gz" for "ashley_pisos_y_bano".',
-  );
-}
-
-const thumbnail = photo && galleryThumbnail(photo);
+const photo = homePhotos.about;
+const backgroundPhoto = photoUrl(photo, 960);
 const values = [
   { label: "craftsmanship", Icon: BadgeCheck },
   { label: "communication", Icon: MessagesSquare },
@@ -33,12 +23,12 @@ const values = [
 ---
 
 <section id="about" class="about" aria-labelledby="about-heading">
-  <div class:list={["site-container", "about-layout", { "with-photo": photo }]}>
+  <div class="site-container about-layout">
     <div class="about-copy">
       <p class="about-eyebrow">{copy.eyebrow}</p>
       <h2 id="about-heading">{copy.heading}</h2>
       <p class="about-description"><strong>{businessName}</strong> {copy.description}</p>
-      <ul class="about-values" role="list" style={thumbnail && { "--about-values-photo": `url("${thumbnail.src}")` }}>
+      <ul class="about-values" role="list" style={{ "--about-values-photo": `url("${backgroundPhoto}")` }}>
         {
           values.map(({ label, Icon }) => (
             <li>
@@ -50,10 +40,10 @@ const values = [
       </ul>
     </div>
 
-    {photo && thumbnail && <div class="about-photo">
+    <div class="about-photo">
       <img
-        src={thumbnail.src}
-        srcset={thumbnail.srcset}
+        src={photoUrl(photo, 520)}
+        srcset={photoSources(photo)}
         sizes="32vw"
         width={photo.width}
         height={photo.height}
@@ -61,7 +51,7 @@ const values = [
         loading="lazy"
         decoding="async"
       />
-    </div>}
+    </div>
   </div>
 </section>
 
@@ -178,12 +168,12 @@ const values = [
   }
 
   @media (width >= 62rem) {
-    .about-layout.with-photo {
+    .about-layout {
       grid-template-areas: "photo copy";
       grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
     }
 
-    .with-photo .about-copy {
+    .about-copy {
       grid-area: copy;
       padding-inline-start: clamp(1rem, 2.5vw, 2rem);
       border-inline-start: 1px solid #adb0ba;

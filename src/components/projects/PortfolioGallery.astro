@@ -1,0 +1,221 @@
+---
+import { Maximize } from "lucide-astro";
+import type { Locale } from "~/i18n/config";
+import { portfolioCopy } from "~/i18n/portfolio";
+import type { GalleryData } from "~/lib/portfolio-catalog";
+import {
+  photoRatio,
+  photoSources,
+  photoUrl,
+  portfolioPhotoSizes,
+} from "~/lib/portfolio-layout";
+import { portfolioSettings } from "~/lib/portfolio-settings";
+
+interface Props {
+  data: GalleryData;
+  locale: Locale;
+}
+
+const { data, locale } = Astro.props;
+const copy = portfolioCopy[locale];
+const label = (index: number) =>
+  data.photos[index].alt ||
+  copy.photo.replace("{number}", String(data.all.indexOf(index) + 1));
+const initial = data.all.slice(0, portfolioSettings.batchSize);
+---
+
+<portfolio-gallery data-catalog={JSON.stringify(data)} lang={locale}>
+  <script is:inline>
+    // ISR serves the same HTML for all queries. Defer the default lazy photos
+    // on deep links until the enhanced gallery can render the requested filter.
+    if (new URLSearchParams(location.search).has("category")) {
+      document.currentScript.parentElement.dataset.pendingFilter = "";
+    }
+  </script>
+  <noscript><style is:inline>portfolio-gallery [data-filters] { display: none; }</style></noscript>
+  <div class="site-container portfolio-filters" role="group" aria-label={copy.filters} data-filters inert>
+    <button type="button" data-category="all" aria-controls="portfolio-grid" aria-pressed="true">{copy.all}</button>
+    {data.categories.map(({ id, label }) => (
+      <button type="button" data-category={id} aria-controls="portfolio-grid" aria-pressed="false">{label}</button>
+    ))}
+  </div>
+
+  <div id="portfolio-grid" data-grid>
+    {initial.map((index) => {
+      const photo = data.photos[index];
+      return (
+        <a
+          class="portfolio-tile"
+          data-photo={index}
+          href={photo.originalUrl}
+          aria-label={`${copy.open}: ${label(index)}`}
+          style={`--tile-ratio:${photoRatio(photo)}`}
+        >
+          <img
+            src={photoUrl(photo, 520)}
+            srcset={photoSources(photo)}
+            sizes={portfolioPhotoSizes}
+            width={photo.width}
+            height={photo.height}
+            alt={label(index)}
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="portfolio-expand"><Maximize size={21} aria-hidden="true" /></span>
+        </a>
+      );
+    })}
+  </div>
+  <template data-tile-template>
+    <a class="portfolio-tile" data-photo>
+      <img alt="" loading="lazy" decoding="async" />
+      <span class="portfolio-expand"><Maximize size={21} aria-hidden="true" /></span>
+    </a>
+  </template>
+  <div class="portfolio-more">
+    <button type="button" data-more aria-controls="portfolio-grid" hidden>{copy.more}</button>
+    <span class="portfolio-status" data-status role="status"></span>
+  </div>
+</portfolio-gallery>
+
+<script>
+  import "~/lib/portfolio-gallery";
+</script>
+
+<style is:global>
+  portfolio-gallery {
+    --portfolio-gap: 8px;
+
+    display: block;
+  }
+
+  .portfolio-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(0.375rem, 1vw, 0.625rem);
+    margin-block-end: clamp(1.25rem, 3vw, 2.25rem);
+  }
+
+  .portfolio-filters button,
+  .portfolio-more button {
+    max-inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid var(--site-accent-on-light);
+    border-radius: 2rem;
+    color: inherit;
+    background: transparent;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+
+  .portfolio-filters button {
+    min-block-size: 2.25rem;
+    padding: 0.25rem clamp(0.625rem, 1.5vw, 1rem);
+    font-size: clamp(0.8125rem, 0.75rem + 0.25vw, 0.9375rem);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .portfolio-more {
+    text-align: center;
+  }
+
+  .portfolio-more button {
+    margin-block-start: clamp(1.25rem, 3vw, 2rem);
+    border-radius: 0.5rem;
+  }
+
+  .portfolio-filters button[aria-pressed="true"],
+  .portfolio-more button {
+    color: var(--site-text-dark);
+    background: var(--site-accent);
+  }
+
+  .portfolio-filters button[aria-pressed="false"]:hover,
+  .portfolio-more button:hover {
+    color: var(--site-text-dark);
+    background: #ffe7d6;
+  }
+
+  portfolio-gallery [data-grid] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--portfolio-gap);
+  }
+
+  portfolio-gallery [hidden],
+  portfolio-gallery[data-pending-filter] [data-grid] {
+    display: none;
+  }
+
+  .portfolio-tile {
+    position: relative;
+    display: block;
+    flex: none;
+    inline-size: min(100%, var(--tile-width, calc(var(--tile-ratio) * var(--tile-fallback-height, clamp(15rem, 19vw, 23rem)))));
+    block-size: var(--tile-height, auto);
+    aspect-ratio: var(--tile-ratio);
+    overflow: hidden;
+    border-radius: 0.45rem;
+    color: var(--site-text-dark);
+    background: var(--site-border-light, #e2e4e6);
+  }
+
+  .portfolio-tile img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .portfolio-expand {
+    position: absolute;
+    inset-inline-end: 0.375rem;
+    inset-block-end: 0.375rem;
+    display: grid;
+    inline-size: 44px;
+    block-size: 44px;
+    place-items: center;
+    border-radius: 50%;
+    color: white;
+    background: rgb(24 27 30 / 78%);
+  }
+
+  .portfolio-tile:is(:hover, :focus-visible) .portfolio-expand {
+    color: var(--site-text-dark);
+    background: var(--site-accent);
+  }
+
+  .portfolio-filters button:focus-visible,
+  .portfolio-more button:focus-visible,
+  .portfolio-tile:focus-visible {
+    z-index: 1;
+    outline: var(--site-focus-width) solid var(--site-focus-on-light);
+    outline-offset: var(--site-focus-offset);
+  }
+
+  @media (width < 64rem) {
+    portfolio-gallery {
+      --tile-fallback-height: 31vw;
+    }
+  }
+
+  @media (width < 40rem) {
+    portfolio-gallery {
+      --portfolio-gap: 6px;
+      --tile-fallback-height: 52vw;
+    }
+  }
+
+  .portfolio-status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

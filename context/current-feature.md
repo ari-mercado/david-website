@@ -39,6 +39,15 @@
 
 ## Phase 6 · Projects listing and details
 
-**Status:** Project photography is temporarily paused after the owner removed the Cloudinary folders. Both listings and all 12 project detail routes per locale remain available using local project data. [Projects feature record](features/05-projects.md)
+**Status:** Project photography is temporarily paused after the owner removed the Cloudinary folders. The listings and 12 detail routes per locale were retained with local project data during that pause. Phase 7 supersedes those views. [Projects feature record](features/05-projects.md)
+
+## Phase 7 · Bilingual photo portfolio
+
+**Status:** Implemented and locally verified on `redesign/projects-page`. Ready for review. Native fullscreen and Vercel edge regeneration remain pending.
+
+- The localized listings now display Cloudinary folder categories, justified responsive photos and a full-size PhotoSwipe carousel. Legacy detail links redirect to the same-language portfolio.
+- The gallery now extends to the viewport edges, with larger phone photos and compact, wrapping category buttons.
+- The landing-page hero, navigation, footer and Recent Work links now lead to the localized portfolio. Recent Work and About use selected Cloudinary portfolio photos.
+- See the [portfolio feature record](features/06-portfolio.md) for design references, implementation, Cloudinary maintenance and verification.
 
 Owner confirmations for the business details and deployment settings are tracked in the [audit](codebase-audit.md).

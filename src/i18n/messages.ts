@@ -1,4 +1,3 @@
-import type { ProjectCategory } from "~/data/projects";
 import type { Locale } from "./config";
 
 interface Messages {
@@ -81,21 +80,7 @@ interface Messages {
     confirmationHeading: string;
     returnHome: string;
   };
-  projects: {
-    heading: string;
-    introduction: string;
-    imageAlt: string;
-    filterLabel: string;
-    filters: Record<"all" | ProjectCategory, string>;
-    results: string;
-  };
   copyright: (name: string, year: string) => string;
-  gallery: {
-    unavailable: string;
-    label: (project: string) => string;
-    openPhoto: (number: number, total: number) => string;
-    description: (project: string) => string;
-  };
   openGraphLocale: string;
 }
 
@@ -171,7 +156,7 @@ export const messages = {
         heading: "Local Expertise. Quality Craftsmanship.",
         description:
           "is an Orange County-based general contracting company focused on quality, reliability, and attention to detail. We work closely with our clients to bring their vision to life, whether it is a remodel, renovation, or a new construction project.",
-        imageAlt: "Remodeled kitchen with wood cabinets in a DATOX project",
+        imageAlt: "Bedroom with white bedding and recessed lighting",
         values: {
           craftsmanship: "Quality\nCraftsmanship",
           communication: "Honest\nCommunication",
@@ -213,29 +198,7 @@ export const messages = {
       confirmationHeading: "Estimate request received",
       returnHome: "Back to homepage",
     },
-    projects: {
-      heading: "Our Projects",
-      introduction:
-        "A look at some of our recent construction and remodeling projects throughout Orange County.",
-      imageAlt: "Remodeled kitchen in the Laguna Hills House Remodel project",
-      filterLabel: "Filter projects by type",
-      filters: {
-        all: "All Projects",
-        kitchens: "Kitchens",
-        bathrooms: "Bathrooms",
-        "home-renovations": "Home Renovations",
-        "exterior-work": "Exterior Work",
-      },
-      results: "{count} projects shown",
-    },
     copyright: (name, year) => `© ${year} ${name}`,
-    gallery: {
-      unavailable: "Project photos are temporarily unavailable.",
-      label: (project) => `${project} photo gallery`,
-      openPhoto: (number, total) => `Open photo ${number} of ${total}`,
-      description: (project) =>
-        `View the DATOX Construction photo gallery for ${project}.`,
-    },
     openGraphLocale: "en_US",
   },
   es: {
@@ -311,8 +274,7 @@ export const messages = {
         heading: "Experiencia local. Trabajo de calidad.",
         description:
           "es una empresa de contratación general con sede en el condado de Orange que se enfoca en la calidad, la confiabilidad y la atención a los detalles. Colaboramos de cerca con nuestros clientes para hacer realidad su visión, ya sea una remodelación, una renovación o una obra nueva.",
-        imageAlt:
-          "Cocina remodelada con gabinetes de madera en un proyecto de DATOX",
+        imageAlt: "Dormitorio con ropa de cama blanca e iluminación empotrada",
         values: {
           craftsmanship: "Trabajo\nde calidad",
           communication: "Comunicación\nhonesta",
@@ -354,31 +316,7 @@ export const messages = {
       confirmationHeading: "Solicitud de presupuesto recibida",
       returnHome: "Volver a la página principal",
     },
-    projects: {
-      heading: "Nuestros proyectos",
-      introduction:
-        "Conoce algunos de nuestros proyectos recientes de construcción y remodelación en todo el condado de Orange.",
-      imageAlt:
-        "Cocina renovada en el proyecto de remodelación de Laguna Hills",
-      filterLabel: "Filtrar proyectos por tipo",
-      filters: {
-        all: "Todos los proyectos",
-        kitchens: "Cocinas",
-        bathrooms: "Baños",
-        "home-renovations": "Renovaciones de viviendas",
-        "exterior-work": "Trabajos exteriores",
-      },
-      results: "Se muestran {count} proyectos",
-    },
     copyright: (name, year) => `© ${year} ${name}`,
-    gallery: {
-      unavailable:
-        "Las fotos del proyecto no están disponibles por el momento.",
-      label: (project) => `Galería de fotos de ${project}`,
-      openPhoto: (number, total) => `Abrir foto ${number} de ${total}`,
-      description: (project) =>
-        `Consulta la galería de fotos del proyecto ${project} de DATOX Construction.`,
-    },
     openGraphLocale: "es_US",
   },
 } satisfies Record<Locale, Messages>;
