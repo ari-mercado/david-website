@@ -14,8 +14,8 @@ export interface ProjectImage {
 
 export interface Project extends ProjectSummary {
   assetFolder: string;
-  cover: ProjectImage;
-  listingPhoto: ProjectImage;
+  cover?: ProjectImage;
+  listingPhoto?: ProjectImage;
   images: readonly ProjectImage[];
   categories: readonly ProjectCategory[];
 }

@@ -1,9 +1,10 @@
 import { getSecret } from "astro:env/server";
 import { v2 as cloudinary } from "cloudinary";
-import type { ProjectSummary } from "~/data/projects";
+import { type ProjectSummary, projectDefinitions } from "~/data/projects";
 import { loadProjectCatalog, type Project } from "./project-catalog";
 
 const pageSize = 50;
+export const projectPhotosEnabled = false;
 let catalog: Promise<readonly Project[]> | undefined;
 
 export interface ProjectDetailData {
@@ -12,6 +13,16 @@ export interface ProjectDetailData {
 }
 
 async function fetchCatalog() {
+  if (!projectPhotosEnabled) {
+    return projectDefinitions.map(({ slug, title, categories }) => ({
+      slug,
+      title,
+      categories,
+      assetFolder: `projects/${slug}`,
+      images: [],
+    }));
+  }
+
   const cloudName =
     getSecret("CLOUDINARY_CLOUD_NAME") ||
     getSecret("PUBLIC_CLOUDINARY_CLOUD_NAME");

@@ -6,7 +6,7 @@ import { messages } from "~/i18n/messages";
 import { homeProjectLinksEnabled } from "~/i18n/navigation";
 import { projectPath, projectsPath } from "~/i18n/routes";
 import { galleryThumbnail } from "~/lib/project-images";
-import { getProjectCatalog } from "~/lib/projects.server";
+import { getProjectCatalog, projectPhotosEnabled } from "~/lib/projects.server";
 
 interface Props {
   locale: Locale;
@@ -15,18 +15,25 @@ interface Props {
 const { locale } = Astro.props;
 const copy = messages[locale].home.recentWork;
 const catalog = await getProjectCatalog();
-const cards = featuredProjects.map(({ slug, photoId, label }) => {
-  const project = catalog.find((entry) => entry.slug === slug);
-  const photo = project?.images.find((image) => image.publicId === photoId);
-  if (!photo) {
-    throw new Error(`Missing Recent Work photo "${photoId}" for "${slug}".`);
-  }
-  return { slug, label: copy.labels[label], photo, ...galleryThumbnail(photo) };
-});
+const cards = (projectPhotosEnabled ? featuredProjects : []).map(
+  ({ slug, photoId, label }) => {
+    const project = catalog.find((entry) => entry.slug === slug);
+    const photo = project?.images.find((image) => image.publicId === photoId);
+    if (!photo) {
+      throw new Error(`Missing Recent Work photo "${photoId}" for "${slug}".`);
+    }
+    return {
+      slug,
+      label: copy.labels[label],
+      photo,
+      ...galleryThumbnail(photo),
+    };
+  },
+);
 ---
 
 <section id="recent-work" class="site-chrome recent-work" aria-labelledby="recent-work-heading">
-  <div class="site-container recent-layout">
+  <div class:list={["site-container", "recent-layout", { "with-photos": cards.length > 0 }]}>
     <div class="recent-copy">
       <p class="recent-eyebrow">{copy.eyebrow}</p>
       <h2 id="recent-work-heading">{copy.heading}</h2>
@@ -42,7 +49,7 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
       </a>
     </div>
 
-    <ul class="recent-grid" role="list">
+    {cards.length > 0 && <ul class="recent-grid" role="list">
       {
         cards.map(({ slug, label, photo, src, srcset }) => (
           <li>
@@ -67,7 +74,7 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
           </li>
         ))
       }
-    </ul>
+    </ul>}
   </div>
 </section>
 
@@ -84,6 +91,10 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
   .recent-layout {
     display: grid;
     gap: 1.25rem;
+  }
+
+  .recent-layout:not(.with-photos) .recent-copy {
+    max-inline-size: 34rem;
   }
 
   .recent-eyebrow {
@@ -197,7 +208,7 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
       --card-tilt: 4deg;
     }
 
-    .recent-layout {
+    .recent-layout.with-photos {
       grid-template-columns: minmax(0, 20%) minmax(0, 1fr);
       align-items: center;
       gap: clamp(1.25rem, 2vw, 2.5rem);

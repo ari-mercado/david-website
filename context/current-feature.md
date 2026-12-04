@@ -39,6 +39,6 @@
 
 ## Phase 6 · Projects listing and details
 
-**Status:** The bilingual listing is complete and ready for review. It uses the approved Projects reference, all 12 existing galleries, and accessible category filters. The detail-page redesign is the next Projects step. [Projects feature record](features/05-projects.md)
+**Status:** Project photography is temporarily paused after the owner removed the Cloudinary folders. Both listings and all 12 project detail routes per locale remain available using local project data. [Projects feature record](features/05-projects.md)
 
 Owner confirmations for the business details and deployment settings are tracked in the [audit](codebase-audit.md).

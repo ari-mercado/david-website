@@ -4,6 +4,10 @@
 
 The English and Spanish Projects listing follows the [approved Projects reference](../designs/projects.png). It replaces the redirects at `/projects/` and `/es/projects/`. Project detail redesign and review are separate work.
 
+## Temporary photo pause
+
+With `projectPhotosEnabled` set to `false` in [projects.server.ts](../../src/lib/projects.server.ts), the build skips Cloudinary and preserves the project routes, titles, and filters from local data. Project detail pages display a localized availability message. Set the flag to `true` after the folders and required photos are restored to resume the existing catalog checks and galleries.
+
 ## Acceptance criteria
 
 - The shared header marks Projects active. The short dark hero uses a photo of the Laguna Hills kitchen with a white diagonal divider.

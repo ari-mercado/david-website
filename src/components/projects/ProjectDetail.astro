@@ -12,15 +12,29 @@ interface Props extends ProjectDetailData {
 }
 
 const { locale, project, projects } = Astro.props;
+const copy = messages[locale].gallery;
+const hasPhotos = project.images.length > 0;
 ---
 
 <BaseLayout
   locale={locale}
   route={{ kind: "project", slug: project.slug }}
   title={project.title}
-  description={messages[locale].gallery.description(project.title)}
+  description={hasPhotos ? copy.description(project.title) : project.title}
 >
   <ProjectMenu locale={locale} currentProject={project.slug} projects={projects} />
-  <ImageGallery locale={locale} projectTitle={project.title} images={project.images} />
+  {hasPhotos ? (
+    <ImageGallery locale={locale} projectTitle={project.title} images={project.images} />
+  ) : (
+    <p class="site-container gallery-unavailable">{copy.unavailable}</p>
+  )}
   <EstimateCta locale={locale} />
 </BaseLayout>
+
+<style>
+  .gallery-unavailable {
+    max-inline-size: none;
+    padding-block: var(--site-section-space);
+    font-size: var(--site-text-size);
+  }
+</style>

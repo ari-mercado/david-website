@@ -91,6 +91,7 @@ interface Messages {
   };
   copyright: (name: string, year: string) => string;
   gallery: {
+    unavailable: string;
     label: (project: string) => string;
     openPhoto: (number: number, total: number) => string;
     description: (project: string) => string;
@@ -229,6 +230,7 @@ export const messages = {
     },
     copyright: (name, year) => `© ${year} ${name}`,
     gallery: {
+      unavailable: "Project photos are temporarily unavailable.",
       label: (project) => `${project} photo gallery`,
       openPhoto: (number, total) => `Open photo ${number} of ${total}`,
       description: (project) =>
@@ -370,6 +372,8 @@ export const messages = {
     },
     copyright: (name, year) => `© ${year} ${name}`,
     gallery: {
+      unavailable:
+        "Las fotos del proyecto no están disponibles por el momento.",
       label: (project) => `Galería de fotos de ${project}`,
       openPhoto: (number, total) => `Abrir foto ${number} de ${total}`,
       description: (project) =>

@@ -4,7 +4,7 @@ import { businessName } from "~/data/business";
 import type { Locale } from "~/i18n/config";
 import { messages } from "~/i18n/messages";
 import { galleryThumbnail } from "~/lib/project-images";
-import { getProjectCatalog } from "~/lib/projects.server";
+import { getProjectCatalog, projectPhotosEnabled } from "~/lib/projects.server";
 
 interface Props {
   locale: Locale;
@@ -17,13 +17,13 @@ const project = catalog.find(({ slug }) => slug === "ashley_pisos_y_bano");
 const photo = project?.images.find(
   ({ publicId }) => publicId === "IMG_7301_odq5gz",
 );
-if (!photo) {
+if (projectPhotosEnabled && !photo) {
   throw new Error(
     'Missing About photo "IMG_7301_odq5gz" for "ashley_pisos_y_bano".',
   );
 }
 
-const { src, srcset } = galleryThumbnail(photo);
+const thumbnail = photo && galleryThumbnail(photo);
 const values = [
   { label: "craftsmanship", Icon: BadgeCheck },
   { label: "communication", Icon: MessagesSquare },
@@ -33,12 +33,12 @@ const values = [
 ---
 
 <section id="about" class="about" aria-labelledby="about-heading">
-  <div class="site-container about-layout">
+  <div class:list={["site-container", "about-layout", { "with-photo": photo }]}>
     <div class="about-copy">
       <p class="about-eyebrow">{copy.eyebrow}</p>
       <h2 id="about-heading">{copy.heading}</h2>
       <p class="about-description"><strong>{businessName}</strong> {copy.description}</p>
-      <ul class="about-values" role="list" style={{ "--about-values-photo": `url("${src}")` }}>
+      <ul class="about-values" role="list" style={thumbnail && { "--about-values-photo": `url("${thumbnail.src}")` }}>
         {
           values.map(({ label, Icon }) => (
             <li>
@@ -50,10 +50,10 @@ const values = [
       </ul>
     </div>
 
-    <div class="about-photo">
+    {photo && thumbnail && <div class="about-photo">
       <img
-        src={src}
-        srcset={srcset}
+        src={thumbnail.src}
+        srcset={thumbnail.srcset}
         sizes="32vw"
         width={photo.width}
         height={photo.height}
@@ -61,7 +61,7 @@ const values = [
         loading="lazy"
         decoding="async"
       />
-    </div>
+    </div>}
   </div>
 </section>
 
@@ -169,7 +169,7 @@ const values = [
       padding: 1.25rem 0.5rem;
       border-radius: 0.75rem;
       background: linear-gradient(rgb(17 18 32 / 78%), rgb(17 18 32 / 78%)),
-        var(--about-values-photo) center 42% / cover no-repeat var(--site-surface-dark);
+        var(--about-values-photo, none) center 42% / cover no-repeat var(--site-surface-dark);
     }
 
     .about-values span {
@@ -178,12 +178,12 @@ const values = [
   }
 
   @media (width >= 62rem) {
-    .about-layout {
+    .about-layout.with-photo {
       grid-template-areas: "photo copy";
       grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
     }
 
-    .about-copy {
+    .with-photo .about-copy {
       grid-area: copy;
       padding-inline-start: clamp(1rem, 2.5vw, 2rem);
       border-inline-start: 1px solid #adb0ba;

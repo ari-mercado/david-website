@@ -7,7 +7,7 @@ import { messages } from "~/i18n/messages";
 import { projectPath } from "~/i18n/routes";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import { galleryThumbnail } from "~/lib/project-images";
-import { getProjectCatalog } from "~/lib/projects.server";
+import { getProjectCatalog, projectPhotosEnabled } from "~/lib/projects.server";
 
 interface Props {
   locale: Locale;
@@ -19,12 +19,12 @@ const projects = await getProjectCatalog();
 const kitchen = projects.find(
   ({ slug }) => slug === "laguna_hills_house_remodel",
 )?.cover;
-if (!kitchen) {
+if (projectPhotosEnabled && !kitchen) {
   throw new Error(
     'Missing Projects hero photo for "laguna_hills_house_remodel".',
   );
 }
-const heroImage = galleryThumbnail(kitchen);
+const heroImage = kitchen && galleryThumbnail(kitchen);
 const filters = ["all", ...projectCategories] as const;
 ---
 
@@ -36,7 +36,7 @@ const filters = ["all", ...projectCategories] as const;
         <p>{copy.introduction}</p>
       </div>
     </div>
-    <div class="projects-hero-media">
+    {kitchen && heroImage && <div class="projects-hero-media">
       <img
         src={heroImage.src}
         srcset={heroImage.srcset}
@@ -46,7 +46,7 @@ const filters = ["all", ...projectCategories] as const;
         alt={copy.imageAlt}
         fetchpriority="high"
       />
-    </div>
+    </div>}
   </section>
 
   <div class="project-listing" data-project-listing>
@@ -67,11 +67,11 @@ const filters = ["all", ...projectCategories] as const;
 
       <ul id="project-grid" class="project-grid" role="list">
         {projects.map(({ slug, title, listingPhoto, categories }, index) => {
-          const image = galleryThumbnail(listingPhoto);
+          const image = listingPhoto && galleryThumbnail(listingPhoto);
           return (
             <li class="project-card-slot" data-categories={categories.join(" ")}>
               <a class="project-card" href={projectPath(locale, slug)}>
-                <img
+                {listingPhoto && image && <img
                   src={image.src}
                   srcset={image.srcset}
                   sizes="(min-width: 64rem) 31vw, (min-width: 40rem) 46vw, 94vw"
@@ -80,7 +80,7 @@ const filters = ["all", ...projectCategories] as const;
                   alt=""
                   loading={index < 3 ? "eager" : "lazy"}
                   decoding="async"
-                />
+                />}
                 <span class="project-title">
                   {title}
                   <ArrowRight size={22} strokeWidth={2.5} aria-hidden="true" />
