@@ -35,7 +35,7 @@
 
 ## Phase 5 · Homepage and contact
 
-**Status:** The bilingual homepage layout and responsive polish are approved. The owner supplied the business phone, social profiles and estimate recipient. The phone and profiles are configured in the app. Estimate delivery awaits Netlify form detection, notification setup and verification. [Homepage feature record](features/04-homepage.md)
+**Status:** The bilingual homepage layout and responsive polish are approved. The owner supplied the business phone, social profiles and estimate recipient. The phone and profiles are configured in the app. The EmailJS feature below supersedes the original Netlify delivery setup. [Homepage feature record](features/04-homepage.md)
 
 ## Phase 6 · Projects listing and details
 
@@ -49,5 +49,9 @@
 - The gallery now extends to the viewport edges, with larger phone photos and compact, wrapping category buttons.
 - The landing-page hero, navigation, footer and Recent Work links now lead to the localized portfolio. Recent Work and About use selected Cloudinary portfolio photos.
 - See the [portfolio feature record](features/06-portfolio.md) for design references, implementation, Cloudinary maintenance and verification.
+
+## EmailJS contact form
+
+**Status:** Implemented and verified with mocked delivery on `feature/emailjs-contact-form`. Live inbox verification is pending. See the [form integration record](features/07-emailjs-contact.md) for verification and Vercel setup.
 
 Owner confirmations for the business details and deployment settings are tracked in the [audit](codebase-audit.md).

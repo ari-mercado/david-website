@@ -76,7 +76,7 @@ interface Messages {
     sending: string;
     success: string;
     failure: string;
-    previewUnavailable: string;
+    unavailable: string;
     confirmationHeading: string;
     returnHome: string;
   };
@@ -190,11 +190,12 @@ export const messages = {
         "Enter a phone number with 7 to 15 digits, including the area code.",
       invalidDetails: "Enter at least 10 characters about your project.",
       sending: "Sending your request…",
-      success: "Your estimate request was submitted. Thank you!",
+      success:
+        "Thank you! Your estimate request was sent. We’ll be in touch soon.",
       failure:
-        "We couldn’t submit your request. Your details are still here. Please try again.",
-      previewUnavailable:
-        "Estimate submissions are unavailable during this preview.",
+        "We couldn’t send your request. Please try again or call us. Your details are still here.",
+      unavailable:
+        "Online requests are currently unavailable. Please call us for an estimate.",
       confirmationHeading: "Estimate request received",
       returnHome: "Back to homepage",
     },
@@ -308,11 +309,12 @@ export const messages = {
         "Ingresa un teléfono con 7 a 15 dígitos, incluido el código de área.",
       invalidDetails: "Escribe al menos 10 caracteres sobre tu proyecto.",
       sending: "Enviando tu solicitud…",
-      success: "Tu solicitud de presupuesto fue enviada. ¡Gracias!",
+      success:
+        "¡Gracias! Enviamos tu solicitud de presupuesto. Nos pondremos en contacto contigo pronto.",
       failure:
-        "No pudimos enviar tu solicitud. Tus datos siguen en el formulario. Vuelve a intentarlo.",
-      previewUnavailable:
-        "Las solicitudes de presupuesto no están disponibles durante esta vista previa.",
+        "No pudimos enviar tu solicitud. Inténtalo de nuevo o llámanos. Tus datos siguen en el formulario.",
+      unavailable:
+        "Las solicitudes en línea no están disponibles en este momento. Llámanos para pedir un presupuesto.",
       confirmationHeading: "Solicitud de presupuesto recibida",
       returnHome: "Volver a la página principal",
     },

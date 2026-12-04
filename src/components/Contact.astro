@@ -3,7 +3,6 @@ import { ArrowRight, Phone } from "lucide-astro";
 import { businessContact } from "~/data/business";
 import type { Locale } from "~/i18n/config";
 import { messages } from "~/i18n/messages";
-import { estimateReceivedPath, homePath } from "~/i18n/routes";
 
 interface Props {
   locale: Locale;
@@ -14,23 +13,14 @@ const { contact: copy, estimate } = messages[locale];
 const { phone } = businessContact;
 const phoneLabel =
   phone?.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3") ?? estimate.call;
-const formName = `estimate-${locale}`;
-const deliveryEnabled =
-  !import.meta.env.DEV &&
-  process.env.NETLIFY === "true" &&
-  process.env.ESTIMATE_FORM_ENABLED === "true";
 const previewPhone = import.meta.env.DEV && !phone;
 const PhoneLink = previewPhone ? "span" : "a";
-const action = deliveryEnabled
-  ? estimateReceivedPath(locale)
-  : homePath(locale, "contact");
 const fields: {
   name: string;
   type: "text" | "tel" | "email";
   label: string;
   autocomplete: string;
   max: number;
-  pattern?: string;
   invalid?: string;
 }[] = [
   {
@@ -46,7 +36,6 @@ const fields: {
     label: copy.phone,
     autocomplete: "tel",
     max: 32,
-    pattern: String.raw`(?=(?:\D*\d){7,15}\D*$)\+?[\d \(\).\-]{7,32}`,
     invalid: copy.invalidPhone,
   },
   {
@@ -81,29 +70,19 @@ const fields: {
 
     <form
       class="estimate-form"
-      name={formName}
       method="POST"
-      action={action}
-      data-netlify={deliveryEnabled ? "true" : undefined}
-      netlify-honeypot={deliveryEnabled ? "website" : undefined}
       data-estimate-form
-      data-delivery-enabled={String(deliveryEnabled)}
       data-required={copy.required}
       data-sending={copy.sending}
       data-success={copy.success}
       data-failure={copy.failure}
-      data-preview-unavailable={copy.previewUnavailable}
+      data-unavailable={copy.unavailable}
     >
-      {deliveryEnabled && (
-        <>
-          <input type="hidden" name="form-name" value={formName} />
-          <div hidden>
-            <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
-          </div>
-        </>
-      )}
+      <div hidden>
+        <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
 
-      {fields.map(({ name, type, label, autocomplete, max, pattern, invalid }) => (
+      {fields.map(({ name, type, label, autocomplete, max, invalid }) => (
         <div class:list={["estimate-field", { "estimate-field-wide": name === "email" }]}>
           <input
             id={`estimate-${name}`}
@@ -111,7 +90,6 @@ const fields: {
             type={type}
             autocomplete={autocomplete}
             maxlength={max}
-            pattern={pattern}
             data-invalid={invalid}
             placeholder=" "
             required
@@ -123,7 +101,7 @@ const fields: {
       <div class="estimate-field estimate-field-wide">
         <textarea
           id="estimate-details"
-          name="details"
+          name="message"
           rows="2"
           minlength="10"
           maxlength="3000"
@@ -134,12 +112,14 @@ const fields: {
         <label for="estimate-details">{copy.details} <span aria-hidden="true">*</span></label>
       </div>
 
-      <button class="estimate-submit" type={deliveryEnabled ? "submit" : "button"}>
-        {estimate.action}
+      <button class="estimate-submit" type="button" disabled>
+        <span data-estimate-label>{estimate.action}</span>
         <ArrowRight size={16} aria-hidden="true" />
+        <span class="estimate-spinner" aria-hidden="true"></span>
       </button>
     </form>
     <div class="estimate-feedback">
+      <noscript>{copy.unavailable}</noscript>
       <p role="status" data-estimate-status></p>
       <p role="alert" data-estimate-error></p>
     </div>
@@ -150,28 +130,24 @@ const fields: {
   const contact = document.querySelector("#contact");
   const form = contact?.querySelector<HTMLFormElement>("[data-estimate-form]");
   const submit = form?.querySelector<HTMLButtonElement>(".estimate-submit");
+  const label = submit?.querySelector<HTMLElement>("[data-estimate-label]");
   const status = contact?.querySelector<HTMLElement>("[data-estimate-status]");
   const error = contact?.querySelector<HTMLElement>("[data-estimate-error]");
 
-  if (form && submit && status && error) {
-    if (form.dataset.deliveryEnabled !== "true") {
-      submit.addEventListener("click", () => {
-        status.textContent = form.dataset.previewUnavailable ?? "";
-      });
-    }
+  if (form && submit && label && status && error) {
+    const serviceId = import.meta.env.PUBLIC_EMAILJS_SERVICE_ID?.trim();
+    const templateId = import.meta.env.PUBLIC_EMAILJS_TEMPLATE_ID?.trim();
+    const publicKey = import.meta.env.PUBLIC_EMAILJS_PUBLIC_KEY?.trim();
+    const idleLabel = label.textContent;
+    const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      "input[required], textarea[required]",
+    );
 
-    form.addEventListener("invalid", ({ target }) => {
-      if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
-      if (target.validity.valueMissing) {
-        target.setCustomValidity(form.dataset.required ?? "");
-      } else if (!target.validity.customError) {
-        target.setCustomValidity(target.dataset.invalid ?? "");
-      }
-    }, true);
-
+    form.noValidate = true;
     form.addEventListener("input", ({ target }) => {
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
         target.setCustomValidity("");
+        target.removeAttribute("aria-invalid");
       }
     });
 
@@ -181,41 +157,62 @@ const fields: {
       status.textContent = "";
       error.textContent = "";
 
-      for (const field of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[required], textarea[required]")) {
-        if (!field.value.trim()) {
+      for (const field of fields) {
+        const value = field.value.trim();
+        field.setCustomValidity("");
+        const invalidPhone = field.name === "phone" &&
+          (!/^\+?[\d ().-]+$/.test(value) || !/^\d{7,15}$/.test(value.replace(/\D/g, "")));
+        if (!value) {
           field.setCustomValidity(form.dataset.required ?? "");
-        } else if (field instanceof HTMLTextAreaElement && field.value.trim().length < field.minLength) {
+        } else if (invalidPhone || field.validity.typeMismatch || value.length < field.minLength) {
           field.setCustomValidity(field.dataset.invalid ?? "");
         }
+        if (field.validity.valid) field.removeAttribute("aria-invalid");
+        else field.setAttribute("aria-invalid", "true");
       }
+
       if (!form.reportValidity()) return;
 
-      if (form.dataset.deliveryEnabled !== "true") {
-        status.textContent = form.dataset.previewUnavailable ?? "";
+      if (!serviceId || !templateId || !publicKey) {
+        error.textContent = form.dataset.unavailable ?? "";
         return;
       }
 
-      const payload = new URLSearchParams();
-      for (const [name, value] of new FormData(form)) {
-        if (typeof value === "string") payload.append(name, value.trim());
+      const values = new FormData(form);
+      const value = (name: string) => String(values.get(name) ?? "").trim();
+      if (value("website")) {
+        error.textContent = form.dataset.failure ?? "";
+        return;
       }
 
       submit.disabled = true;
-      status.textContent = form.dataset.sending ?? "";
+      form.setAttribute("aria-busy", "true");
+      label.textContent = status.textContent = form.dataset.sending ?? "";
       try {
-        const response = await fetch(form.action, { method: "POST", body: payload });
-        if (!response.ok || !(await response.text()).includes("data-estimate-confirmation")) {
-          throw new Error("Estimate submission was not acknowledged");
-        }
+        const { send } = await import("@emailjs/browser");
+        await send(serviceId, templateId, {
+          name: value("name"),
+          phone: value("phone"),
+          email: value("email"),
+          message: value("message"),
+        }, {
+          publicKey,
+          limitRate: { id: "datox-estimate", throttle: 1500 },
+        });
         form.reset();
         status.textContent = form.dataset.success ?? "";
       } catch {
         status.textContent = "";
         error.textContent = form.dataset.failure ?? "";
       } finally {
+        label.textContent = idleLabel;
+        form.removeAttribute("aria-busy");
         submit.disabled = false;
       }
     });
+
+    submit.type = "submit";
+    submit.disabled = false;
   }
 </script>
 
@@ -335,6 +332,31 @@ const fields: {
     box-shadow: 0 4px 6px rgb(0 0 0 / 25%);
     color: var(--site-text-dark);
     cursor: pointer;
+  }
+
+  .estimate-spinner,
+  .estimate-form[aria-busy="true"] .estimate-submit svg {
+    display: none;
+  }
+
+  .estimate-form[aria-busy="true"] .estimate-spinner {
+    display: inline-block;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 2px solid currentcolor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: estimate-spin 700ms linear infinite;
+  }
+
+  @keyframes estimate-spin {
+    to { transform: rotate(1turn); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .estimate-form[aria-busy="true"] .estimate-spinner {
+      animation: none;
+    }
   }
 
   .estimate-submit:disabled {
