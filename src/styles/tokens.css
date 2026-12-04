@@ -14,7 +14,7 @@
   --site-font:
     poppins, system-ui, "Segoe UI", roboto, helvetica, arial, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-  --site-text-size: 1rem;
+  --site-text-size: clamp(1.125rem, 1rem + 0.35vw, 1.25rem);
   --site-text-line-height: 1.5;
   --site-heading-size: clamp(2rem, 1.1rem + 4vw, 4rem);
   --site-content-width: 75rem;

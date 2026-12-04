@@ -91,7 +91,7 @@ const services = [
   .services-introduction {
     max-inline-size: 65ch;
     margin: 0.5rem auto 0;
-    font-size: clamp(0.9375rem, 1.35vw, 1.0625rem);
+    font-size: var(--site-text-size);
     line-height: 1.5;
     text-wrap: pretty;
   }
@@ -111,12 +111,25 @@ const services = [
   }
 
   .service-card-content {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     padding: var(--home-card-padding);
-    background: linear-gradient(145deg, #fafafb, #f7f7f8);
+    background: #adb0ba;
     mask: var(--site-card-corners);
+  }
+
+  .service-card-content::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid transparent;
+    background: linear-gradient(145deg, #fafafb, #f7f7f8) padding-box;
+    mask: radial-gradient(calc(1rem + 1px) at 1rem 1rem, transparent 99%, #000) -1rem -1rem;
+    content: "";
+    pointer-events: none;
   }
 
   .service-card-content::after {
@@ -146,7 +159,7 @@ const services = [
 
   .service-card-content p {
     margin-block-end: auto;
-    font-size: clamp(0.875rem, 1.25vw, 0.9375rem);
+    font-size: var(--site-text-size);
     line-height: 1.52;
   }
 
@@ -192,7 +205,6 @@ const services = [
     }
 
     .service-card-content p {
-      font-size: clamp(0.8125rem, 1.25vw, 0.9375rem);
       line-height: 1.35;
     }
 

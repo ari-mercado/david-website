@@ -2,6 +2,8 @@ import type { Locale } from "./config";
 import { messages } from "./messages";
 import { homePath, projectsPath } from "./routes";
 
+export const homeProjectLinksEnabled = false;
+
 export function navigationLinks(locale: Locale) {
   const { projects, services, about, contact } = messages[locale].navigation;
 

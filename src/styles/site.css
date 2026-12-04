@@ -30,7 +30,7 @@ html {
   position: absolute;
   z-index: -1;
   inset: 0.3125rem 0;
-  border: 2px solid var(--site-accent);
+  border: var(--chrome-control-border-width, 2px) solid var(--site-accent);
   border-radius: 0.5625rem;
   box-shadow: 0 2px 5px rgb(0 0 0 / 28%);
   content: "";

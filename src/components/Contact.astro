@@ -12,6 +12,8 @@ interface Props {
 const { locale } = Astro.props;
 const { contact: copy, estimate } = messages[locale];
 const { phone } = businessContact;
+const phoneLabel =
+  phone?.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3") ?? estimate.call;
 const formName = `estimate-${locale}`;
 const deliveryEnabled =
   !import.meta.env.DEV &&
@@ -72,7 +74,7 @@ const fields: {
           title={previewPhone ? estimate.phonePending : undefined}
         >
           <Phone size={21} aria-hidden="true" />
-          {estimate.call}
+          {phoneLabel}
         </PhoneLink>
       )}
     </div>
@@ -136,19 +138,20 @@ const fields: {
         {estimate.action}
         <ArrowRight size={16} aria-hidden="true" />
       </button>
-      <div class="estimate-feedback">
-        <p role="status" data-estimate-status></p>
-        <p role="alert" data-estimate-error></p>
-      </div>
     </form>
+    <div class="estimate-feedback">
+      <p role="status" data-estimate-status></p>
+      <p role="alert" data-estimate-error></p>
+    </div>
   </div>
 </section>
 
 <script>
-  const form = document.querySelector<HTMLFormElement>("[data-estimate-form]");
+  const contact = document.querySelector("#contact");
+  const form = contact?.querySelector<HTMLFormElement>("[data-estimate-form]");
   const submit = form?.querySelector<HTMLButtonElement>(".estimate-submit");
-  const status = form?.querySelector<HTMLElement>("[data-estimate-status]");
-  const error = form?.querySelector<HTMLElement>("[data-estimate-error]");
+  const status = contact?.querySelector<HTMLElement>("[data-estimate-status]");
+  const error = contact?.querySelector<HTMLElement>("[data-estimate-error]");
 
   if (form && submit && status && error) {
     if (form.dataset.deliveryEnabled !== "true") {
@@ -227,7 +230,6 @@ const fields: {
 
   .contact-layout {
     display: grid;
-    gap: 1.25rem;
   }
 
   h2 {
@@ -242,7 +244,7 @@ const fields: {
   .contact-intro p {
     max-inline-size: 34ch;
     margin-block-start: 1rem;
-    font-size: clamp(0.875rem, 1.32vw, 1rem);
+    font-size: var(--site-text-size);
     line-height: 1.4;
   }
 
@@ -280,14 +282,14 @@ const fields: {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 1rem clamp(0.75rem, 1.6vw, 1.25rem);
+    margin-block-start: 1.25rem;
   }
 
   .estimate-field {
     position: relative;
   }
 
-  .estimate-field-wide,
-  .estimate-feedback {
+  .estimate-field-wide {
     grid-column: 1 / -1;
   }
 
@@ -295,34 +297,34 @@ const fields: {
   .estimate-field textarea {
     display: block;
     inline-size: 100%;
-    min-block-size: 2.375rem;
-    padding: 0.95rem 0.6875rem 0.2rem;
+    min-block-size: 2.875rem;
+    padding: 1.25rem 0.75rem 0.375rem;
     border: 1px solid var(--site-text-light);
     border-radius: 0.375rem;
     background: rgb(255 255 255 / 4%);
     color: inherit;
     font: inherit;
-    font-size: 1rem;
+    font-size: var(--site-text-size);
     line-height: 1.15;
   }
 
   .estimate-field textarea {
-    min-block-size: 3.125rem;
+    min-block-size: 4.25rem;
     resize: vertical;
   }
 
   .estimate-field label {
     position: absolute;
-    inset-block-start: 0.1875rem;
-    inset-inline-start: 0.75rem;
-    font-size: 0.6875rem;
+    inset-block-start: 0.25rem;
+    inset-inline-start: calc(0.75rem + 1px);
+    font-size: 0.8125rem;
     line-height: 1.1;
     pointer-events: none;
   }
 
   :is(input, textarea):placeholder-shown:not(:focus) + label {
-    inset-block-start: 0.6875rem;
-    font-size: 0.875rem;
+    inset-block-start: 0.75rem;
+    font-size: var(--site-text-size);
   }
 
   .estimate-submit {
@@ -346,7 +348,8 @@ const fields: {
   }
 
   .estimate-feedback {
-    font-size: 0.8125rem;
+    margin-block-start: 1rem;
+    font-size: 1rem;
     line-height: 1.4;
   }
 
@@ -360,28 +363,40 @@ const fields: {
     }
   }
 
-  @media (width >= 60rem) {
+  @media (width >= 48rem) {
     .contact-layout {
       grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
-      gap: clamp(2rem, 6vw, 5.5rem);
+      column-gap: clamp(2rem, 6vw, 5.5rem);
     }
 
-    .estimate-field input,
-    .estimate-field textarea {
-      min-block-size: 1.875rem;
-      padding-block: 0.75rem 0.125rem;
-      font-size: 0.8125rem;
+    .contact-intro {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
     }
 
-    .estimate-field textarea {
-      min-block-size: 2.875rem;
+    .contact-intro p,
+    .contact-phone {
+      margin-block-start: 0;
     }
 
-    :is(input, textarea):placeholder-shown:not(:focus) + label {
-      inset-block-start: 0.5rem;
-      font-size: 0.8125rem;
+    .estimate-form {
+      align-content: stretch;
+      margin-block-start: 0;
     }
 
+    .estimate-submit {
+      align-self: end;
+    }
+
+    .estimate-feedback {
+      grid-column: 2;
+    }
+  }
+
+  @media (width >= 60rem) {
     .estimate-submit {
       min-block-size: 2.5rem;
     }

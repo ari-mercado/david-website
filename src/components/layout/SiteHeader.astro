@@ -54,9 +54,6 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
         <div class="mobile-panel">
           <div class="site-container mobile-inner">
             <SiteNav locale={locale} route={route} placement="mobile" />
-            <div class="mobile-estimate">
-              <EstimateLink locale={locale} compact />
-            </div>
             {showSocials && <SocialLinks locale={locale} />}
           </div>
         </div>
@@ -74,7 +71,7 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
     }
   });
   menu?.addEventListener("click", (event) => {
-    if (event.target instanceof Element && event.target.closest("a")) {
+    if (event.target instanceof Element && event.target.closest("a[href]")) {
       menu.open = false;
     }
   });
@@ -137,7 +134,10 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
     margin-inline-start: auto;
   }
 
-  .header-estimate,
+  .header-identity {
+    gap: 0.5rem;
+  }
+
   .desktop-nav,
   .header-social {
     display: none;
@@ -229,8 +229,25 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
 
   .mobile-inner {
     display: grid;
+    justify-items: center;
     gap: 0.625rem;
     padding-block: 0.75rem 1.25rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu[open] .mobile-panel {
+      animation: mobile-menu-drop 220ms ease-out;
+    }
+  }
+
+  @keyframes mobile-menu-drop {
+    from {
+      clip-path: inset(0 0 100%);
+    }
+
+    to {
+      clip-path: inset(0 0 -2rem);
+    }
   }
 
   @media (width < 62rem) {
@@ -238,8 +255,41 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
       padding-inline-start: var(--home-wide-gutter);
     }
 
-    .language-link::before {
-      border-width: 1px;
+    .header-estimate {
+      margin-inline-start: clamp(0.25rem, 5vw - 0.75rem, 0.625rem);
+    }
+
+    .language-link,
+    .header-estimate {
+      --chrome-control-border-width: 1px;
+    }
+  }
+
+  @media (width < 40rem) {
+    .header-estimate {
+      --estimate-compact-padding: 0.5rem;
+      --estimate-font-size: 0.75rem;
+    }
+  }
+
+  @media (width < 24rem) {
+    .header-inner,
+    .header-identity {
+      gap: 0.375rem;
+    }
+
+    .header-tools {
+      gap: 0.25rem;
+    }
+
+    .header-estimate {
+      --estimate-compact-padding: 0.375rem;
+      --estimate-font-size: 0.6875rem;
+      --estimate-icon-display: none;
+    }
+
+    .language-link {
+      padding-inline: 0.375rem;
     }
   }
 
@@ -259,10 +309,6 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
       block-size: 2rem;
       background: var(--chrome-rule);
       content: "";
-    }
-
-    .mobile-estimate {
-      display: none;
     }
   }
 

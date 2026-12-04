@@ -35,7 +35,7 @@
 
 ## Phase 5 · Homepage and contact
 
-**Status:** The bilingual homepage layout and responsive polish are approved. Contact is in UI preview mode while the estimate recipient and business phone are pending. Social URLs remain an owner input. [Homepage feature record](features/04-homepage.md)
+**Status:** The bilingual homepage layout and responsive polish are approved. The owner supplied the business phone, social profiles and estimate recipient. The phone and profiles are configured in the app. Estimate delivery awaits Netlify form detection, notification setup and verification. [Homepage feature record](features/04-homepage.md)
 
 ## Phase 6 · Projects listing and details
 

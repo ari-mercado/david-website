@@ -1,7 +1,7 @@
 ---
 import type { Locale } from "~/i18n/config";
 import { messages } from "~/i18n/messages";
-import { navigationLinks } from "~/i18n/navigation";
+import { homeProjectLinksEnabled, navigationLinks } from "~/i18n/navigation";
 import type { SiteRoute } from "~/i18n/routes";
 
 interface Props {
@@ -23,12 +23,19 @@ const projectLinkCurrent = route.kind === "projects" ? "page" : "location";
   <ul>
     {
       links.map(({ name, href, section }) => {
-        const projectsActive = section === "projects" &&
+        const isProjects = section === "projects";
+        const disabled = isProjects && route.kind === "home" && !homeProjectLinksEnabled;
+        const projectsActive = isProjects &&
           (route.kind === "projects" || route.kind === "project");
 
         return (
           <li>
-            <a href={href} aria-current={projectsActive ? projectLinkCurrent : undefined}>
+            <a
+              href={disabled ? undefined : href}
+              role={disabled ? "link" : undefined}
+              aria-disabled={disabled ? "true" : undefined}
+              aria-current={projectsActive ? projectLinkCurrent : undefined}
+            >
               {name}
             </a>
           </li>
@@ -63,7 +70,15 @@ const projectLinkCurrent = route.kind === "projects" ? "page" : "location";
     text-decoration: none;
   }
 
-  a:hover,
+  .desktop a {
+    font-size: clamp(1rem, 1.25vw, 1.125rem);
+  }
+
+  .mobile a {
+    font-size: 1.0625rem;
+  }
+
+  a[href]:hover,
   .desktop a[aria-current],
   .mobile a[aria-current] {
     color: var(--site-accent);
@@ -80,13 +95,14 @@ const projectLinkCurrent = route.kind === "projects" ? "page" : "location";
 
   .desktop ul {
     flex-wrap: nowrap;
-    column-gap: clamp(1.125rem, 3.1vw, 2.5rem);
+    column-gap: clamp(0.875rem, 5.75vw - 2.75rem, 2.5rem);
   }
 
   .mobile ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.25rem 1rem;
+    justify-items: start;
+    gap: 0.25rem clamp(1.5rem, 6vw, 3rem);
   }
 
   .footer ul {

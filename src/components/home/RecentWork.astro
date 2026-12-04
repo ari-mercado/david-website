@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-astro";
 import { featuredProjects } from "~/data/projects";
 import type { Locale } from "~/i18n/config";
 import { messages } from "~/i18n/messages";
+import { homeProjectLinksEnabled } from "~/i18n/navigation";
 import { projectPath, projectsPath } from "~/i18n/routes";
 import { galleryThumbnail } from "~/lib/project-images";
 import { getProjectCatalog } from "~/lib/projects.server";
@@ -30,7 +31,12 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
       <p class="recent-eyebrow">{copy.eyebrow}</p>
       <h2 id="recent-work-heading">{copy.heading}</h2>
       <p class="recent-description">{copy.introduction}</p>
-      <a class="recent-cta" href={projectsPath(locale)}>
+      <a
+        class="recent-cta"
+        href={homeProjectLinksEnabled ? projectsPath(locale) : undefined}
+        role={homeProjectLinksEnabled ? undefined : "link"}
+        aria-disabled={homeProjectLinksEnabled ? undefined : "true"}
+      >
         {copy.projects}
         <ArrowRight size={15} aria-hidden="true" />
       </a>
@@ -40,7 +46,12 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
       {
         cards.map(({ slug, label, photo, src, srcset }) => (
           <li>
-            <a class="recent-card" href={projectPath(locale, slug)}>
+            <a
+              class="recent-card"
+              href={homeProjectLinksEnabled ? projectPath(locale, slug) : undefined}
+              role={homeProjectLinksEnabled ? undefined : "link"}
+              aria-disabled={homeProjectLinksEnabled ? undefined : "true"}
+            >
               <img
                 src={src}
                 srcset={srcset}
@@ -95,7 +106,8 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
   .recent-description {
     max-inline-size: 42ch;
     margin-block-start: var(--home-summary-gap);
-    font-size: clamp(0.875rem, 1.27vw, 0.9375rem);
+    padding-block-end: 0.75rem;
+    font-size: var(--site-text-size);
     line-height: 1.35;
   }
 
@@ -104,19 +116,21 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
     align-items: center;
     justify-content: center;
     gap: 0.3125rem;
+    inline-size: 100%;
     min-block-size: 2rem;
     margin-block-start: 0.5rem;
     padding: 0.25rem 0.75rem;
     border: 1.5px solid var(--site-accent);
     border-radius: 0.5rem;
     color: inherit;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 700;
     line-height: 1.25;
+    text-align: center;
     text-decoration: none;
   }
 
-  .recent-cta:hover {
+  .recent-cta[href]:hover {
     background: var(--site-surface-raised);
   }
 
@@ -152,7 +166,7 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
     object-fit: cover;
   }
 
-  .recent-card:is(:hover, :focus-visible) {
+  .recent-card[href]:is(:hover, :focus-visible) {
     z-index: 1;
     border-color: var(--site-accent);
   }
@@ -190,7 +204,6 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
     }
 
     .recent-description {
-      font-size: clamp(0.8125rem, 1.27vw, 0.9375rem);
       line-height: 1.2;
     }
 

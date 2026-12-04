@@ -75,7 +75,7 @@ const Tag = previewPhone ? "span" : "a";
   }
 
   .estimate-link.compact {
-    padding-inline: 0.75rem;
+    padding-inline: var(--estimate-compact-padding, 0.75rem);
     border: 0;
     white-space: nowrap;
   }
@@ -90,6 +90,7 @@ const Tag = previewPhone ? "span" : "a";
   }
 
   .estimate-icon {
+    display: var(--estimate-icon-display, inline-flex);
     color: var(--site-accent);
   }
 

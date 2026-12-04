@@ -42,7 +42,7 @@ const copy = messages[locale].home.serviceAreas;
     align-items: center;
     min-block-size: 6.75rem;
     padding-block: clamp(2.5rem, 3.85vw, 3.5rem) var(--home-section-padding);
-    border-block-start: 1px solid var(--site-surface-light);
+    border-block-start: 1px solid #adb0ba;
     color: #111220;
     background: var(--home-light-background);
   }
@@ -104,7 +104,7 @@ const copy = messages[locale].home.serviceAreas;
   .area-description {
     max-inline-size: 48ch;
     padding-block-start: var(--home-summary-gap);
-    font-size: 0.9375rem;
+    font-size: var(--site-text-size);
     line-height: 1.45;
   }
 
@@ -130,7 +130,6 @@ const copy = messages[locale].home.serviceAreas;
       padding-block: var(--home-summary-gap);
       padding-inline-start: clamp(1.25rem, 4.2vw, 3.5rem);
       border-inline-start: 1px solid #828594;
-      font-size: clamp(0.8125rem, 1.32vw, 1rem);
       line-height: 1.25;
     }
   }

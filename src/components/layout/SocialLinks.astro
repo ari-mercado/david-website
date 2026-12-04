@@ -6,9 +6,10 @@ import { messages } from "~/i18n/messages";
 
 interface Props {
   locale: Locale;
+  large?: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, large = false } = Astro.props;
 const platforms = [
   { platform: "instagram", label: "Instagram" },
   { platform: "facebook", label: "Facebook" },
@@ -24,7 +25,7 @@ const controls = platforms
   .filter(({ url }) => url || import.meta.env.DEV);
 ---
 
-<ul class="social-links">
+<ul class:list={["social-links", { large }]}>
   {
     controls.map(({ platform, label, url }) => {
       const Tag = url ? "a" : "span";
@@ -33,6 +34,8 @@ const controls = platforms
           <Tag
             class="social-control"
             href={url}
+            target={url ? "_blank" : undefined}
+            rel={url ? "noopener" : undefined}
             aria-label={label}
             role={url ? undefined : "link"}
             aria-disabled={url ? undefined : "true"}
@@ -101,5 +104,20 @@ const controls = platforms
   a.social-control:hover .facebook,
   a.social-control:hover .youtube {
     background: var(--social-hover-color, var(--site-text-light));
+  }
+
+  .large {
+    column-gap: 0.5rem;
+  }
+
+  .large .social-control {
+    justify-items: var(--social-icon-alignment, center);
+    min-inline-size: 3rem;
+    min-block-size: 3rem;
+  }
+
+  .large .social-icon {
+    transform: scale(1.5);
+    transform-origin: var(--social-icon-origin, center);
   }
 </style>
