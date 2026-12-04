@@ -13,14 +13,15 @@ interface Props {
 }
 
 const { locale, route } = Astro.props;
+const lightFooter = route.kind === "home" || route.kind === "projects";
 const year = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Los_Angeles",
   year: "numeric",
 }).format();
 ---
 
-<footer class:list={["site-chrome", "site-footer", { "home-footer": route.kind === "home" }]}>
-  <div class="site-container">
+<footer class:list={["site-chrome", "site-footer", { "light-footer": lightFooter }]}>
+  <div class:list={["site-container", { "home-container": lightFooter }]}>
     <div class="footer-row">
       <div class="footer-brand">
         <Brand locale={locale} footer />
@@ -40,15 +41,15 @@ const year = new Intl.DateTimeFormat("en-US", {
 
 <style>
   .site-footer {
-    --site-gutter: clamp(1rem, 5.5vw, 5rem);
-    --site-content-width: 80rem;
-
     border-block-start: 1px solid var(--site-surface-raised);
   }
 
-  .home-footer {
-    --site-gutter: var(--home-contact-gutter);
-    --site-content-width: 75rem;
+  .site-footer:not(.light-footer) {
+    --site-gutter: clamp(1rem, 5.5vw, 5rem);
+    --site-content-width: 80rem;
+  }
+
+  .light-footer {
     --site-accent: var(--site-accent-on-light);
     --site-focus-on-dark: var(--site-focus-on-light);
     --chrome-rule: #adb0ba;
@@ -82,7 +83,7 @@ const year = new Intl.DateTimeFormat("en-US", {
     text-align: center;
   }
 
-  .home-footer .copyright {
+  .light-footer .copyright {
     border-block-start: 0;
     font-size: 0.625rem;
   }
@@ -114,6 +115,10 @@ const year = new Intl.DateTimeFormat("en-US", {
       padding-inline-start: 0.875rem;
     }
 
+    .light-footer .footer-brand {
+      padding-inline-start: 0;
+    }
+
     .footer-navigation,
     .footer-social {
       position: relative;
@@ -132,18 +137,6 @@ const year = new Intl.DateTimeFormat("en-US", {
     .footer-social {
       justify-content: end;
       padding-inline-end: 0.25rem;
-    }
-  }
-
-  .home-footer .footer-brand {
-    justify-content: start;
-    padding-inline-start: 0;
-  }
-
-  @media (width >= 64rem) {
-    .home-footer {
-      --site-gutter: var(--home-wide-gutter);
-      --site-content-width: var(--home-wide-content-width);
     }
   }
 </style>

@@ -61,8 +61,8 @@ function source(override: Partial<PortfolioSource> = {}): PortfolioSource {
   };
 }
 
-test("discovers immediate categories, skips Featured and empty folders, and shares round-robin data", async () => {
-  const categories = await loadPortfolio(source(), 20);
+test("discovers immediate categories, excludes Featured and empty folders from the gallery, and shares round-robin data", async () => {
+  const { categories } = await loadPortfolio(source(), 20);
   assert.deepEqual(
     categories.map(({ id }) => id),
     ["bathrooms", "kitchens"],
@@ -95,7 +95,7 @@ for (const limit of [
 ]) {
   test(`paginates only as needed to return ${limit} eligible unique images`, async () => {
     const requested: number[] = [];
-    const categories = await loadPortfolio(
+    const { categories } = await loadPortfolio(
       source({
         async folders() {
           return { folders: [{ path: "projects/Bathrooms" }] };
@@ -136,7 +136,7 @@ for (const limit of [
 
 test("fixed mode accepts exact public ID folders and uses readable, distinct slugs", async () => {
   const paths = ["projects/Áreas", "projects/Areas"];
-  const categories = await loadPortfolio(
+  const { categories } = await loadPortfolio(
     source({
       mode: "fixed",
       async folders() {
@@ -174,7 +174,7 @@ test("upstream and pagination errors reject while a genuinely empty parent is va
       }),
       20,
     ),
-    [],
+    { categories: [], featured: [] },
   );
   await assert.rejects(
     loadPortfolio(
@@ -198,6 +198,63 @@ test("upstream and pagination errors reject while a genuinely empty parent is va
     ),
     /cursor/,
   );
+});
+
+test("collects up to three distinct photos from the exact Featured folder in source order", async () => {
+  const folder = "featured";
+  const requests: [string, number, string | undefined][] = [];
+  const { categories, featured } = await loadPortfolio(
+    source({
+      featuredFolder: folder,
+      async folders() {
+        return { folders: [{ path: "projects/Featured" }] };
+      },
+      async resources(path, limit, cursor) {
+        requests.push([path, limit, cursor]);
+        return cursor
+          ? {
+              resources: [photo("older", folder), photo("oldest", folder)],
+              next_cursor: "unused",
+            }
+          : {
+              resources: [
+                photo("newest", folder),
+                photo("newest", folder),
+                photo("nested", `${folder}/nested`),
+              ],
+              next_cursor: "page2",
+            };
+      },
+    }),
+    20,
+  );
+
+  assert.deepEqual(requests, [
+    [folder, 3, undefined],
+    [folder, 2, "page2"],
+  ]);
+  assert.deepEqual(
+    featured.map(({ originalUrl }) => originalUrl.split("/").at(-1)),
+    ["newest.jpg", "older.jpg", "oldest.jpg"],
+  );
+  assert.deepEqual(galleryData(categories, "en").all, []);
+});
+
+test("returns a partial Featured collection when fewer photos are available", async () => {
+  const folder = "featured";
+  const { featured } = await loadPortfolio(
+    source({
+      featuredFolder: folder,
+      async folders() {
+        return { folders: [] };
+      },
+      async resources() {
+        return { resources: [photo("only", folder)] };
+      },
+    }),
+    20,
+  );
+  assert.equal(featured.length, 1);
 });
 
 test("completed rows align, incomplete rows remain compact and panoramas fit", () => {

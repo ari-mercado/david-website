@@ -19,7 +19,7 @@ The portfolio replaces project listing cards and project detail pages at the exi
 ## Cloudinary maintenance
 
 - Use server-only `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` for the Vercel runtime. The cloud name and API key accept the earlier prefixed variable names as fallbacks. Keep the Vercel build's `SITE_URL` set to the canonical HTTPS origin.
-- Cloudinary is the source of truth. The site reads the configured folder mode and searches exact `asset_folder` values in dynamic mode and exact `folder` values in fixed mode. It ignores nested folders, root-level photos, empty categories and the reserved `Featured` folder. The latter remains available to the homepage independently.
+- Cloudinary is the source of truth. The site reads the configured folder mode and searches exact `asset_folder` values in dynamic mode and exact `folder` values in fixed mode. It ignores nested folders, root-level photos and empty categories. The top-level `featured` folder, alongside `projects`, provides Projects hero photos and stays outside the gallery filters and All Photos.
 - Put each category in an immediate folder under `projects/`, for example `projects/Kitchens`. New folders appear after the next successful refresh without changes to components. Existing folder names are the label fallback, with underscores and hyphens displayed as spaces. Optional translations live in `src/lib/portfolio-catalog.ts`. The slug comes from the folder name, with a folder-derived suffix for reserved or colliding names. Keep folder names stable, and avoid names that normalize to the same slug to preserve existing filter bookmarks.
 - Use a photo’s Cloudinary contextual `alt` field for its descriptive text when available. Public uploads have their original dimensions and delivery URLs preserved. Cloudinary returns newest first with the public ID as a tie-breaker. No manual ordering field was found in the rebuilt folders. All Photos alternates categories and deduplicates by asset ID, with the public ID as a fallback.
 - The development retrieval limit is 20 images per category. The production limit is 70. Both initial and subsequent display batches are 20. Browser metadata holds a single copy of each image’s URL and dimensions. The page mounts only the current batch. Cloudinary delivers gallery-size files responsive to tile width. The lightbox requests larger transforms only after it opens and limits thumbnails to a seven-photo window.
@@ -36,6 +36,12 @@ The pre-change production build produced 31 static pages. Astro type checking pa
 - Checked both locale canonicals and alternate links, the production sitemap and the 10,800-second ISR configuration. The generated Vercel handlers returned 301 for all 24 localized legacy URLs with and without a trailing slash and 404 for an unknown slug. A local production process without Cloudinary credentials returned localized 503 responses with retry and no-store headers.
 - The initial HTML for both portfolios includes 20 photos. Compared static output for the root, both homepages and both confirmation pages against the baseline and confirmed matching text, controls, links and images. The configured Cloudinary API key and secret were absent from the production client output.
 - Desktop and mobile gallery and lightbox screenshots were captured locally under `/tmp/datox-portfolio-verification/`.
+
+### Featured hero collage
+
+The server reads the top-level `featured` folder during the existing portfolio refresh. The exact lowercase folder name was confirmed through read-only Cloudinary folder discovery. It uses the same exact-folder search, ordering and asset deduplication to select up to three public photos. Both locales use the same catalog snapshot and three-hour Vercel ISR. The existing hammer artwork remains as the fallback when the folder has no photos or cannot be read.
+
+The collage uses responsive Cloudinary image widths, including smaller sources for the bottom-right phone layout. Each photo has a thin white border. A one- or two-photo collection uses the same space and keeps the hero height consistent. A read-only Cloudinary check found 20 photos in the top-level `featured` folder and 18 immediate project folders under `projects`. Local production handlers rendered the same three real photos in both languages.
 
 ### Responsive gallery refinement
 

@@ -19,6 +19,11 @@ export interface Category {
   images: Asset[];
 }
 
+export interface Portfolio {
+  categories: Category[];
+  featured: Photo[];
+}
+
 export interface GalleryData {
   photos: Photo[];
   all: number[];
@@ -43,6 +48,7 @@ interface Resource {
 export interface PortfolioSource {
   cloudName: string;
   mode: "dynamic" | "fixed";
+  featuredFolder?: string;
   folders(cursor?: string): Promise<{
     folders: { path: string }[];
     next_cursor?: string;
@@ -159,25 +165,28 @@ function parseAsset(
   };
 }
 
-export async function loadPortfolio(source: PortfolioSource, cap: number) {
+const featuredLimit = 3;
+
+export async function loadPortfolio(
+  source: PortfolioSource,
+  cap: number,
+): Promise<Portfolio> {
   const paths = new Set<string>();
   const cursors = new Set<string>();
   let cursor: string | undefined;
   do {
     const page = await source.folders(cursor);
     for (const { path } of page.folders) {
-      if (
-        /^projects\/[^/]+$/.test(path) &&
-        path.toLowerCase() !== "projects/featured"
-      )
-        paths.add(path);
+      if (/^projects\/[^/]+$/.test(path)) paths.add(path);
     }
     cursor = continuation(page.next_cursor, cursors);
   } while (cursor);
 
   const categories: Category[] = [];
-  const sortedPaths = [...paths].sort();
-  const bases = sortedPaths.map((path) =>
+  const categoryPaths = [...paths]
+    .sort()
+    .filter((path) => path.toLowerCase() !== "projects/featured");
+  const bases = categoryPaths.map((path) =>
     slugBase(path.slice("projects/".length)),
   );
   const uniqueBases = new Set<string>();
@@ -187,27 +196,31 @@ export async function loadPortfolio(source: PortfolioSource, cap: number) {
     uniqueBases.add(base);
   }
 
-  async function readCategory(folder: string, index: number) {
-    const base = bases[index];
-    const id = repeatedBases.has(base) ? `${base}-${folderHash(folder)}` : base;
+  async function readPhotos(folder: string, limit: number) {
     const images = new Map<string, Asset>();
     const assetCursors = new Set<string>();
     let assetCursor: string | undefined;
     do {
       const page = await source.resources(
         folder,
-        cap - images.size,
+        limit - images.size,
         assetCursor,
       );
       for (const resource of page.resources) {
         const asset = parseAsset(resource, folder, source);
         if (asset && !images.has(asset.id)) images.set(asset.id, asset);
-        if (images.size === cap) break;
+        if (images.size === limit) break;
       }
       assetCursor = continuation(page.next_cursor, assetCursors);
-    } while (assetCursor && images.size < cap);
+    } while (assetCursor && images.size < limit);
+    return [...images.values()];
+  }
 
-    if (images.size === 0) return;
+  async function readCategory(folder: string, index: number) {
+    const images = await readPhotos(folder, cap);
+    if (images.length === 0) return;
+    const base = bases[index];
+    const id = repeatedBases.has(base) ? `${base}-${folderHash(folder)}` : base;
     const name = folder.slice("projects/".length).replace(/[_-]+/g, " ").trim();
     const fallback = name.charAt(0).toLocaleUpperCase() + name.slice(1);
     return {
@@ -217,14 +230,14 @@ export async function loadPortfolio(source: PortfolioSource, cap: number) {
         en: translations[base]?.en ?? fallback,
         es: translations[base]?.es ?? fallback,
       },
-      images: [...images.values()],
+      images,
     };
   }
 
   // Bound concurrent Admin requests independently of the gallery's folder count.
   const concurrency = 4;
-  for (let offset = 0; offset < sortedPaths.length; offset += concurrency) {
-    const group = sortedPaths.slice(offset, offset + concurrency);
+  for (let offset = 0; offset < categoryPaths.length; offset += concurrency) {
+    const group = categoryPaths.slice(offset, offset + concurrency);
     const results = await Promise.all(
       group.map((folder, index) => readCategory(folder, offset + index)),
     );
@@ -232,7 +245,14 @@ export async function loadPortfolio(source: PortfolioSource, cap: number) {
       if (category) categories.push(category);
     }
   }
-  return categories;
+  const { featuredFolder } = source;
+  const featured = featuredFolder
+    ? await readPhotos(featuredFolder, featuredLimit).catch(() => {
+        console.warn("Featured Cloudinary photos could not be loaded.");
+        return [];
+      })
+    : [];
+  return { categories, featured };
 }
 
 export function galleryData(catalog: Category[], locale: Locale): GalleryData {

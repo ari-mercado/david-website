@@ -1,0 +1,95 @@
+---
+import type { Photo } from "~/lib/portfolio-catalog";
+import { photoSources, photoUrl } from "~/lib/portfolio-layout";
+
+interface Props {
+  photos: Photo[];
+}
+
+const { photos } = Astro.props;
+---
+
+<div class="featured-collage" data-count={photos.length} aria-hidden="true">
+  {photos.map((photo) => (
+    <img
+      src={photoUrl(photo, 120)}
+      srcset={photoSources(photo, [96, 120, 180, 240, 360, 480])}
+      sizes="(width < 48rem) clamp(3rem, 15vw, 3.625rem), (width >= 90rem) 13.5rem, 15vw"
+      width={photo.width}
+      height={photo.height}
+      alt=""
+      loading="eager"
+    />
+  ))}
+</div>
+
+<style>
+  .featured-collage {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-end: max(var(--home-wide-gutter), (100% - var(--home-wide-content-width)) / 2);
+    display: grid;
+    inline-size: clamp(14rem, 31vw, 28rem);
+    place-items: center;
+    pointer-events: none;
+  }
+
+  img {
+    display: block;
+    grid-area: 1 / 1;
+    inline-size: 43%;
+    block-size: auto;
+    aspect-ratio: 4 / 3;
+    border: 2px solid #fff;
+    border-radius: 0.5rem;
+    background: var(--site-surface-raised);
+    box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 30%);
+    object-fit: cover;
+  }
+
+  @media (width < 48rem) {
+    .featured-collage {
+      inset-block: auto 0.5rem;
+      inset-inline-end: 0.875rem;
+      inline-size: clamp(6rem, 30vw, 7.25rem);
+    }
+
+    img {
+      border-radius: 0.3125rem;
+    }
+  }
+
+  img:first-child {
+    transform: translateX(-55%) rotate(-8deg);
+  }
+
+  img:last-child {
+    transform: translateX(55%) rotate(8deg);
+  }
+
+  .featured-collage[data-count="1"] img,
+  .featured-collage[data-count="3"] img:nth-child(2) {
+    z-index: 1;
+    inline-size: 49%;
+    transform: rotate(2deg);
+  }
+
+  .featured-collage[data-count="2"] img:first-child {
+    transform: translateX(-33%) rotate(-8deg);
+  }
+
+  .featured-collage[data-count="2"] img:last-child {
+    transform: translateX(33%) rotate(8deg);
+  }
+
+  @media (48rem <= width < 64rem) {
+    img:first-child {
+      transform: translateX(-60%) rotate(-8deg);
+    }
+
+    img:last-child {
+      transform: translateX(60%) rotate(8deg);
+    }
+  }
+</style>

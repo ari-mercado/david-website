@@ -9,6 +9,17 @@ html {
   margin-inline: auto;
 }
 
+.site-container.home-container {
+  --site-gutter: var(--home-contact-gutter);
+}
+
+@media (width >= 64rem) {
+  .site-container.home-container {
+    --site-gutter: var(--home-wide-gutter);
+    --site-content-width: var(--home-wide-content-width);
+  }
+}
+
 .site-chrome {
   --chrome-rule: rgb(255 255 255 / 72%);
 

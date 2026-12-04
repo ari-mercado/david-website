@@ -1,11 +1,11 @@
 import { getSecret } from "astro:env/server";
 import { v2 as cloudinary } from "cloudinary";
-import { type Category, loadPortfolio } from "./portfolio-catalog";
+import { loadPortfolio, type Portfolio } from "./portfolio-catalog";
 import { portfolioSettings } from "./portfolio-settings";
 
 const ttl = portfolioSettings.revalidateSeconds * 1000;
 interface CatalogSnapshot {
-  categories: Category[];
+  portfolio: Portfolio;
   expires: number;
   stale: boolean;
 }
@@ -53,6 +53,7 @@ async function fetchPortfolio() {
     {
       cloudName,
       mode,
+      featuredFolder: "featured",
       async folders(cursor) {
         try {
           return await cloudinary.api.sub_folders("projects", {
@@ -88,8 +89,8 @@ async function fetchPortfolio() {
 function getPortfolio() {
   if (cached && cached.expires > Date.now()) return Promise.resolve(cached);
   pending ??= fetchPortfolio()
-    .then((categories) => {
-      cached = { categories, expires: Date.now() + ttl, stale: false };
+    .then((portfolio) => {
+      cached = { portfolio, expires: Date.now() + ttl, stale: false };
       return cached;
     })
     .catch(() => {
@@ -115,5 +116,5 @@ export async function loadPortfolioPage(response: {
     response.headers.set("Cache-Control", "no-store");
     response.headers.set("Retry-After", "60");
   }
-  return snapshot?.categories;
+  return snapshot?.portfolio;
 }

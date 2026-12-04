@@ -10,11 +10,12 @@ export function photoUrl(photo: Photo, width: number) {
   );
 }
 
-export function photoSources(photo: Photo) {
+export function photoSources(
+  photo: Photo,
+  candidates: readonly number[] = [240, 360, 520, 720, 1024, 1440],
+) {
   const widths = new Set(
-    [240, 360, 520, 720, 1024, 1440].map((width) =>
-      Math.min(width, photo.width),
-    ),
+    candidates.map((width) => Math.min(width, photo.width)),
   );
   return [...widths]
     .map((width) => `${photoUrl(photo, width)} ${width}w`)

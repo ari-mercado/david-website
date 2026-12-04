@@ -48,6 +48,7 @@
 - The localized listings now display Cloudinary folder categories, justified responsive photos and a full-size PhotoSwipe carousel. Legacy detail links redirect to the same-language portfolio.
 - The gallery now extends to the viewport edges, with larger phone photos and compact, wrapping category buttons.
 - The landing-page hero, navigation, footer and Recent Work links now lead to the localized portfolio. Recent Work and About use selected Cloudinary portfolio photos.
+- The Projects hero can display up to three photographs from Cloudinary’s top-level `featured` folder as a decorative collage.
 - See the [portfolio feature record](features/06-portfolio.md) for design references, implementation, Cloudinary maintenance and verification.
 
 ## EmailJS contact form
