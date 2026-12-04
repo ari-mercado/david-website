@@ -9,10 +9,12 @@ Pin the shared navigation to the top and rebuild the homepage hero, Our Services
 ## Acceptance criteria for the hero
 
 - [x] The shared header stays at the top while the page scrolls. The site reserves space for anchor targets and keeps the mobile menu usable when scrolled.
+- [x] When the mobile navbar is visible, the homepage logo aligns with the Recent Work and Contact headings. Chrome verified the alignment and mobile menu in both languages from 320 to 991 px, plus desktop header geometry from 992 to 1440 px.
+- [x] The mobile language button uses a 1px border. The globe switches to a loading spinner during navigation. Chrome verified the border, loading state, reduced-motion behavior, section links and Back navigation at 320, 390 and 1440 px.
 - [x] The homepage has one localized hero heading, the approved English copy, working estimate and Projects links, and `collage3.webp` filling the panel up to the desktop divider.
-- [x] The desktop hero follows the proportions of the approved homepage design. At its 1024 px reference width, the English hero is about 297 px tall. On narrower screens the collage fills the area behind the copy with a dark overlay.
+- [x] The hero has a minimum height of 70% of the dynamic viewport at 60rem and wider and 80% on narrower screens. The hero can grow to fit the copy and buttons on especially short viewports. On narrower screens a full-width card contains the hero text and both buttons, using the same inner padding as the Service Cards. Its radial fade softens toward the sides and extends above and below the content. Chrome verified the card, desktop divider and collage coverage in both languages at eleven viewport sizes.
 - [x] Static build passed with 29 pages. Chrome verified both languages at 320, 390, 768, 1024 and 1440 px, including the estimate anchor, language switch, mobile disclosure and diagonal clearance. All 537 gallery links per locale still match the catalog baseline.
-- [x] The static build passed after matching the reference proportions. Chrome verified the hero height at the reference width, panel coverage and button clearance in both languages at eleven viewport sizes.
+- [x] The static build passed with the 80% mobile and 70% desktop heights. Chrome verified viewport-based heights, panel coverage and button clearance in both languages at eleven viewport sizes.
 
 Astro serves responsive WebP versions of `collage3.webp` up to its native width of 1333 px. The image scales proportionally to fill its panel, with edge cropping that varies by viewport.
 
@@ -22,7 +24,7 @@ Astro serves responsive WebP versions of `collage3.webp` up to its native width 
 - [x] Each language gets the short introduction and four concise service summaries to match the approved design's compact cards. The cards form four columns on desktop, two on tablets and one on phones.
 - [x] The existing Services links reach the section below the sticky header in both languages. The approved hero stays as it is.
 
-The 29-page build passed, and focused Biome and Stylelint checks passed. Chrome verified the layouts, copy and navigation in both languages at 320, 390, 768, 1024 and 1440 px. At the 1024 px reference width the English section is 348 px tall and its cards are approximately 195 px tall. The mockup measures 350 px and 194 px respectively.
+The 29-page build passed, and focused Biome and Stylelint checks passed. Chrome verified the layouts, copy and navigation in both languages at 320, 390, 768, 1024 and 1440 px. Follow-ups added more space above the heading and below the cards at all widths, plus more padding and separation inside desktop cards.
 
 ## Acceptance criteria for Recent Work
 
@@ -30,7 +32,9 @@ The 29-page build passed, and focused Biome and Stylelint checks passed. Chrome 
 - [x] Each card uses a verified photo from its linked project. The captions describe the work without asserting dates. The cards and button use the corresponding English or Spanish routes.
 - [x] The 29-page build and focused Biome and Stylelint checks passed. Chrome verified photo delivery and card layouts in both languages at 320, 390, 768, 1024 and 1440 px. The linked galleries contain the selected photos. View All Projects leads to the [Projects listing](05-projects.md) in the current language.
 
-The follow-up shortened the desktop band, widened the photo row, increased the card angle and overlap, and tightened the button to better match the reference. A subsequent live build and Chrome checks at 320, 390, 768, 1024 and 1440 px verified the updated layout in both languages. At 1024 px the English band is approximately 162 px tall, compared with 166 px in the mockup.
+The desktop layout uses a wide, overlapping photo row and a compact button. Recent Work and Our Services share a responsive section padding of 3.5rem to 4.5rem on both edges. Chrome checks covered both languages at 320, 390, 768, 1024 and 1440 px.
+
+Recent Work and About share the Service Cards’ text gaps: 0.625rem before the heading and 0.5rem before the summary, increasing to 0.75rem and 0.625rem at 64rem. Service Areas uses the same heading gap and applies the summary spacing as block padding to preserve its side-by-side layout. Chrome verified the spacing in both languages at seven widths from 320 to 1440 px.
 
 | Card | Existing project | Cloudinary public ID |
 | --- | --- | --- |
@@ -41,22 +45,33 @@ The follow-up shortened the desktop band, widened the photo row, increased the c
 
 ## Acceptance criteria for About
 
-- [x] The section sits directly after Recent Work. The light background, left photo with a diagonal orange accent, vertical divider, copy and four orange value icons follow the reference. Smaller screens stack the photo and copy and keep the values in two columns.
+- [x] The section sits directly after Recent Work, with a light background, project photo, copy and four orange value icons. Below the 62rem mobile navbar breakpoint, the values panel uses the photo as its CSS background, with a dark overlay and white labels. From 62rem to 64rem, the standalone photo has a diagonal accent. At 64rem and wider, its 12px vertical orange border aligns with the left edge of the Recent Work text. Chrome verified both layouts and photo delivery in both languages from 320 to 1920 px.
 - [x] Both languages use the brief's company description. The photo comes from the Ashley Pisos Y Bano gallery, with Cloudinary public ID `IMG_7301_odq5gz`.
 - [x] The existing About links scroll to the localized section beneath the sticky header. Chrome verified layout, image delivery, labels and navigation in both languages at 320, 390, 768, 1024 and 1440 px. At 1024 px the English section is about 240 px tall, compared with 233 px in the mockup.
 
-The 29-page production build and focused Biome and Stylelint checks passed at this milestone.
+About and Service Areas use the shared homepage section padding above About and below Service Areas. They keep their original spacing at the boundary between them. Chrome verified both outer edges, the unchanged spacing between the sections, and the unchanged hero, Contact and service-card padding at 320, 390, 768, 1024 and 1440 px in both languages. The 31-page production build and focused Biome and Stylelint checks passed.
 
 ## Acceptance criteria for Service Areas
 
 - [x] The band sits between About and Contact. It uses the reference's light background, orange location pin, slim desktop divider and gray palm silhouettes. The copy stacks on small screens.
 - [x] Both languages name Orange County as the verified service area. Individual cities require owner confirmation.
-- [x] The 29-page production build and focused Biome and Stylelint checks passed. Chrome verified both languages at 320, 390, 768, 1024 and 1440 px. At the reference width of 1024 px, both versions of the band measure 108 px tall, matching the mockup.
+- [x] On desktop, the orange location pin’s visible left edge aligns with the About photo border and the Recent Work text. Chrome verified alignment in both languages at 1024, 1440 and 1920 px.
+- [x] Service Areas shares its bottom padding with the outer edges of the other homepage sections listed above. Its top padding retains the existing spacing below About.
 
 ## Acceptance criteria for Contact and estimates
 
 - [x] The contact section uses the reference's dark treatment, short invitation, four labeled fields and orange estimate button. All existing estimate and contact links reach the localized form at `#contact`.
+- [x] The Contact heading aligns with the visible left edge of the Service Areas pin. Contact uses the shared 3.5rem to 4.5rem top padding and 7rem to 9rem bottom padding after absorbing the homepage footer’s top spacing. Chrome verified alignment, padding and form preview behavior in both languages at seven widths from 320 to 1920 px.
+- [x] All viewport widths use a 1rem gap between form rows and between the heading and description, with 1.25rem above the Call Us button. Chrome verified these gaps on both localized homepages at seven widths from 320 to 1920 px.
+- [x] Both lines of the homepage footer logo align with the Contact heading. Chrome verified the alignment in both languages at seven widths from 320 to 1920 px and confirmed the Projects footer retained its layout.
+- [x] The homepage has no horizontal divider at the Contact–footer boundary or above the copyright. The copyright uses 0.625rem text. Chrome verified both changes in both languages from 320 to 1920 px.
+- [x] The homepage footer has zero outer block padding. Its footer row and copyright line provide internal spacing. Chrome verified the padding in both languages from 320 to 1920 px.
+- [x] The homepage footer shares the Service Areas light gray background and uses dark text and a darker orange accent. Chrome verified the matching backgrounds in both languages from 320 to 1920 px, plus the social icon colors and keyboard focus at 390 and 1440 px.
 - [x] The forms use stable field names, validation and a honeypot. The English and Spanish forms are named `estimate-en` and `estimate-es` so Netlify can route each to its own confirmation page. The form keeps entered details after an unsuccessful submission. Native submissions reach localized confirmation pages with JavaScript disabled. The confirmation pages are excluded from the sitemap and marked noindex. [Netlify Forms setup](https://docs.netlify.com/manage/forms/setup/) · [Netlify spam filters](https://docs.netlify.com/manage/forms/spam-filters/)
 - [x] The 31-page production build, Astro Check and focused linters passed. Chrome verified both languages at 320, 390, 768, 1024 and 1440 px. A local fixture exercised validation, a rejected submission, an unexpected HTML response, retry, acknowledged success and native posting. The fixture does not send requests to Netlify. Repo-wide Biome and Stylelint still report existing findings.
 - [x] Keep the form in UI preview mode while the contact details are pending. Clicking Request an Estimate shows a localized preview message without a submission. The local Call Us treatment is non-dialing until the phone is confirmed.
 - [ ] Delivery is deferred until the owner provides the recipient and approves a preview. At that point set `ESTIMATE_FORM_ENABLED=true` for the intended Netlify build, enable Forms detection, and verify that both forms reach the dashboard and the approved notification recipient. [Netlify form notifications](https://docs.netlify.com/manage/forms/notifications/)
+
+## Homepage polish verification
+
+The 31-page production build, Astro Check and focused Biome and Stylelint checks passed. Chrome verified the homepage hero at eleven viewport sizes and the Projects listing and filters at five widths in both languages. All 12 galleries and their 537 ordered Cloudinary links per locale matched the previous build and the discovery snapshot. Repository-wide lint still flags six Biome errors and 31 Stylelint errors in untouched files.

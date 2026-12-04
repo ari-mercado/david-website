@@ -35,7 +35,7 @@
 
 ## Phase 5 · Homepage and contact
 
-**Status:** In progress. The bilingual homepage sections are implemented. Contact is in UI preview mode while the estimate recipient and business phone are pending. Social URLs remain an owner input. [Homepage feature record](features/04-homepage.md)
+**Status:** The bilingual homepage layout and responsive polish are approved. Contact is in UI preview mode while the estimate recipient and business phone are pending. Social URLs remain an owner input. [Homepage feature record](features/04-homepage.md)
 
 ## Phase 6 · Projects listing and details
 

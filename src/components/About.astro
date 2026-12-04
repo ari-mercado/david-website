@@ -34,24 +34,11 @@ const values = [
 
 <section id="about" class="about" aria-labelledby="about-heading">
   <div class="site-container about-layout">
-    <div class="about-photo">
-      <img
-        src={src}
-        srcset={srcset}
-        sizes="(min-width: 48rem) 32vw, 90vw"
-        width={photo.width}
-        height={photo.height}
-        alt={copy.imageAlt}
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
-
     <div class="about-copy">
       <p class="about-eyebrow">{copy.eyebrow}</p>
       <h2 id="about-heading">{copy.heading}</h2>
       <p class="about-description"><strong>{businessName}</strong> {copy.description}</p>
-      <ul class="about-values" role="list">
+      <ul class="about-values" role="list" style={{ "--about-values-photo": `url("${src}")` }}>
         {
           values.map(({ label, Icon }) => (
             <li>
@@ -62,15 +49,28 @@ const values = [
         }
       </ul>
     </div>
+
+    <div class="about-photo">
+      <img
+        src={src}
+        srcset={srcset}
+        sizes="32vw"
+        width={photo.width}
+        height={photo.height}
+        alt={copy.imageAlt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
   </div>
 </section>
 
 <style>
   .about {
     --site-gutter: clamp(1.25rem, 3.65vw, 3.5rem);
-    --site-content-width: 80rem;
+    --site-content-width: var(--home-wide-content-width);
 
-    padding-block: clamp(1.5rem, 2.4vw, 2.75rem);
+    padding-block: var(--home-section-padding) clamp(3rem, 4.65vw, 4rem);
     color: #111220;
     background: linear-gradient(#f5f5f7, #f2f2f4);
   }
@@ -83,32 +83,20 @@ const values = [
 
   .about-photo {
     position: relative;
+    grid-area: photo;
     overflow: hidden;
     aspect-ratio: 1.65;
     border-radius: 0.75rem;
-    background: var(--site-accent);
-    clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
   }
 
-  .about-photo::before,
   .about-photo img {
     position: absolute;
-    inset: 0 0 0 1.25rem;
-    inline-size: calc(100% - 1.25rem);
-    block-size: 100%;
-  }
-
-  .about-photo::before {
-    background: var(--site-surface-light);
-    clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%);
-    content: "";
-  }
-
-  .about-photo img {
+    inset: 0;
     display: block;
+    inline-size: 100%;
+    block-size: 100%;
     object-fit: cover;
     object-position: center 42%;
-    clip-path: polygon(calc(17% + 3px) 0, 100% 0, 100% 100%, 3px 100%);
   }
 
   .about-eyebrow {
@@ -121,7 +109,7 @@ const values = [
 
   h2 {
     max-inline-size: none;
-    margin-block-start: 0.125rem;
+    margin-block-start: var(--home-heading-gap);
     color: inherit;
     font-size: clamp(1.75rem, 2.73vw, 2.55rem);
     font-weight: 700;
@@ -131,7 +119,7 @@ const values = [
 
   .about-description {
     max-inline-size: 72ch;
-    margin-block-start: 0.5rem;
+    margin-block-start: var(--home-summary-gap);
     font-size: clamp(0.875rem, 1.33vw, 1rem);
     line-height: 1.4;
   }
@@ -171,18 +159,71 @@ const values = [
     white-space: pre-line;
   }
 
-  @media (width >= 48rem) {
+  @media (width < 62rem) {
+    .about-photo {
+      display: none;
+    }
+
+    .about-values {
+      margin-block-start: clamp(1.25rem, 3.65vw, 3.5rem);
+      padding: 1.25rem 0.5rem;
+      border-radius: 0.75rem;
+      background: linear-gradient(rgb(17 18 32 / 78%), rgb(17 18 32 / 78%)),
+        var(--about-values-photo) center 42% / cover no-repeat var(--site-surface-dark);
+    }
+
+    .about-values span {
+      color: var(--site-text-light);
+    }
+  }
+
+  @media (width >= 62rem) {
     .about-layout {
+      grid-template-areas: "photo copy";
       grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
     }
 
     .about-copy {
+      grid-area: copy;
       padding-inline-start: clamp(1rem, 2.5vw, 2rem);
       border-inline-start: 1px solid #adb0ba;
     }
   }
 
+  @media (62rem <= width < 64rem) {
+    .about-photo {
+      background: var(--site-accent);
+      clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .about-photo::before,
+    .about-photo img {
+      inset-inline-start: 1.25rem;
+      inline-size: calc(100% - 1.25rem);
+    }
+
+    .about-photo::before {
+      position: absolute;
+      inset-block: 0;
+      background: var(--site-surface-light);
+      clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%);
+      content: "";
+    }
+
+    .about-photo img {
+      clip-path: polygon(calc(17% + 3px) 0, 100% 0, 100% 100%, 3px 100%);
+    }
+  }
+
   @media (width >= 64rem) {
+    .about {
+      --site-gutter: var(--home-wide-gutter);
+    }
+
+    .about-photo {
+      border-inline-start: 12px solid var(--site-accent);
+    }
+
     .about-description {
       font-size: clamp(0.8125rem, 1.24vw, 0.9375rem);
       line-height: 1.28;

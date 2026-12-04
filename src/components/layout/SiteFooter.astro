@@ -19,8 +19,8 @@ const year = new Intl.DateTimeFormat("en-US", {
 }).format();
 ---
 
-<footer class="site-chrome site-footer">
-  <div class="footer-inner">
+<footer class:list={["site-chrome", "site-footer", { "home-footer": route.kind === "home" }]}>
+  <div class="site-container">
     <div class="footer-row">
       <div class="footer-brand">
         <Brand locale={locale} footer />
@@ -40,12 +40,24 @@ const year = new Intl.DateTimeFormat("en-US", {
 
 <style>
   .site-footer {
+    --site-gutter: clamp(1rem, 5.5vw, 5rem);
+    --site-content-width: 80rem;
+
     border-block-start: 1px solid var(--site-surface-raised);
   }
 
-  .footer-inner {
-    width: min(calc(100% - 2 * clamp(1rem, 5.5vw, 5rem)), 80rem);
-    margin-inline: auto;
+  .home-footer {
+    --site-gutter: var(--home-contact-gutter);
+    --site-content-width: 75rem;
+    --site-accent: var(--site-accent-on-light);
+    --site-focus-on-dark: var(--site-focus-on-light);
+    --chrome-rule: #adb0ba;
+    --social-hover-color: var(--site-text-dark);
+    --social-badge-icon: var(--site-text-light);
+
+    border-block-start: 0;
+    color: var(--site-text-dark);
+    background: var(--home-light-background);
   }
 
   .footer-row {
@@ -65,9 +77,14 @@ const year = new Intl.DateTimeFormat("en-US", {
     max-inline-size: none;
     padding-block: 0.75rem 1.625rem;
     border-block-start: 1px solid var(--chrome-rule);
-    color: var(--site-text-light);
+    color: inherit;
     font-size: 0.8125rem;
     text-align: center;
+  }
+
+  .home-footer .copyright {
+    border-block-start: 0;
+    font-size: 0.625rem;
   }
 
   @media (width >= 48rem) {
@@ -99,6 +116,18 @@ const year = new Intl.DateTimeFormat("en-US", {
     .footer-social {
       justify-content: end;
       padding-inline-end: 0.25rem;
+    }
+  }
+
+  .home-footer .footer-brand {
+    justify-content: start;
+    padding-inline-start: 0;
+  }
+
+  @media (width >= 64rem) {
+    .home-footer {
+      --site-gutter: var(--home-wide-gutter);
+      --site-content-width: var(--home-wide-content-width);
     }
   }
 </style>

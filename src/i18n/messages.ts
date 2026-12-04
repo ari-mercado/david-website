@@ -227,7 +227,7 @@ export const messages = {
       },
       results: "{count} projects shown",
     },
-    copyright: (name, year) => `© ${year} ${name}. All Rights Reserved.`,
+    copyright: (name, year) => `© ${year} ${name}`,
     gallery: {
       label: (project) => `${project} photo gallery`,
       openPhoto: (number, total) => `Open photo ${number} of ${total}`,
@@ -368,8 +368,7 @@ export const messages = {
       },
       results: "Se muestran {count} proyectos",
     },
-    copyright: (name, year) =>
-      `© ${year} ${name}. Todos los derechos reservados.`,
+    copyright: (name, year) => `© ${year} ${name}`,
     gallery: {
       label: (project) => `Galería de fotos de ${project}`,
       openPhoto: (number, total) => `Abrir foto ${number} de ${total}`,

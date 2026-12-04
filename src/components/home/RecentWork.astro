@@ -62,10 +62,10 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
 
 <style>
   .recent-work {
-    --site-gutter: clamp(1.25rem, 5.65vw, 4.5rem);
-    --site-content-width: 80rem;
+    --site-gutter: var(--home-wide-gutter);
+    --site-content-width: var(--home-wide-content-width);
 
-    padding-block: clamp(1.5rem, 4.5vw, 2.5rem);
+    padding-block: var(--home-section-padding);
     background: radial-gradient(ellipse at 33% 0%, #272b30, transparent 60%),
       var(--site-surface-dark);
   }
@@ -84,7 +84,7 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
   }
 
   h2 {
-    margin-block-start: 0.125rem;
+    margin-block-start: var(--home-heading-gap);
     color: inherit;
     font-size: clamp(1.75rem, 2.65vw, 2.375rem);
     font-weight: 700;
@@ -94,7 +94,7 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
 
   .recent-description {
     max-inline-size: 42ch;
-    margin-block-start: 0.3125rem;
+    margin-block-start: var(--home-summary-gap);
     font-size: clamp(0.875rem, 1.27vw, 0.9375rem);
     line-height: 1.35;
   }
@@ -181,8 +181,6 @@ const cards = featuredProjects.map(({ slug, photoId, label }) => {
     .recent-work {
       --card-skew: 16deg;
       --card-tilt: 4deg;
-
-      padding-block: clamp(0.75rem, 1.3vw, 1.5rem);
     }
 
     .recent-layout {

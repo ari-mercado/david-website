@@ -218,9 +218,9 @@ const fields: {
 
 <style>
   .contact {
-    --site-gutter: clamp(1.25rem, 8vw, 6rem);
+    --site-gutter: var(--home-contact-gutter);
 
-    padding-block: clamp(1.375rem, 2vw, 2.75rem);
+    padding-block: var(--home-section-padding) calc(2 * var(--home-section-padding));
     background: radial-gradient(ellipse at 33% 0%, #262a2e, transparent 65%),
       var(--site-surface-dark);
   }
@@ -241,7 +241,7 @@ const fields: {
 
   .contact-intro p {
     max-inline-size: 34ch;
-    margin-block-start: 0.45rem;
+    margin-block-start: 1rem;
     font-size: clamp(0.875rem, 1.32vw, 1rem);
     line-height: 1.4;
   }
@@ -262,7 +262,7 @@ const fields: {
   }
 
   .contact-phone {
-    margin-block-start: 0.75rem;
+    margin-block-start: 1.25rem;
     color: inherit;
     text-decoration: none;
   }
@@ -279,7 +279,7 @@ const fields: {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
-    gap: 0.5rem clamp(0.75rem, 1.6vw, 1.25rem);
+    gap: 1rem clamp(0.75rem, 1.6vw, 1.25rem);
   }
 
   .estimate-field {
@@ -361,17 +361,9 @@ const fields: {
   }
 
   @media (width >= 60rem) {
-    .contact {
-      padding-block: 0.9375rem 1rem;
-    }
-
     .contact-layout {
       grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
       gap: clamp(2rem, 6vw, 5.5rem);
-    }
-
-    .estimate-form {
-      row-gap: 0.375rem;
     }
 
     .estimate-field input,
@@ -392,6 +384,13 @@ const fields: {
 
     .estimate-submit {
       min-block-size: 2.5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .contact {
+      --site-gutter: var(--home-wide-gutter);
+      --site-content-width: var(--home-wide-content-width);
     }
   }
 </style>

@@ -39,7 +39,7 @@ const copy = messages[locale].home.hero;
       format="webp"
       quality={82}
       widths={[320, 480, 768, 1024, collage.width]}
-      sizes="(min-width: 60rem) 68vw, max(100vw, min(120vw, 84dvh))"
+      sizes="(min-width: 60rem) max(68vw, 85dvh), max(100vw, 97dvh)"
       loading="eager"
       fetchpriority="high"
     />
@@ -48,7 +48,7 @@ const copy = messages[locale].home.hero;
 
 <style>
   .hero {
-    --hero-height: min(70dvh, 100vw);
+    --hero-height: 80dvh;
 
     position: relative;
     isolation: isolate;
@@ -141,32 +141,49 @@ const copy = messages[locale].home.hero;
   }
 
   @media (width < 60rem) {
+    .hero {
+      overflow: clip;
+    }
+
+    .hero-inner {
+      width: 100%;
+    }
+
     .hero-copy {
-      padding-block: clamp(1.5rem, 5vw, 3rem);
+      position: relative;
+      isolation: isolate;
+      inline-size: 100%;
+      padding: var(--home-card-padding);
+    }
+
+    .hero-copy::before {
+      position: absolute;
+      inset: -4.5rem 0;
+      z-index: -1;
+      background: radial-gradient(
+        ellipse 75% 50% at center,
+        rgb(24 27 30 / 94%) 18%,
+        rgb(24 27 30 / 88%) 43%,
+        rgb(24 27 30 / 65%) 71%,
+        rgb(24 27 30 / 22%) 90%,
+        transparent 100%
+      );
+      content: "";
+      pointer-events: none;
     }
 
     .hero-eyebrow {
       color: #ff9552;
     }
 
-    .hero-media::after {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgb(0 0 0 / 42%),
-        rgb(0 0 0 / 75%) 24%,
-        rgb(0 0 0 / 75%) 76%,
-        rgb(0 0 0 / 52%)
-      );
-      content: "";
-      pointer-events: none;
+    .projects-link {
+      background-color: var(--site-surface-dark);
     }
   }
 
   @media (width >= 60rem) {
     .hero {
-      --hero-height: clamp(18.5rem, 29vw, 35rem);
+      --hero-height: 70dvh;
       --photo-angle: 11.75vw;
     }
 

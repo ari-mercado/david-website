@@ -72,7 +72,7 @@ const controls = platforms
   }
 
   a.social-control:hover {
-    color: var(--site-text-light);
+    color: var(--social-hover-color, var(--site-text-light));
   }
 
   .social-icon {
@@ -82,7 +82,7 @@ const controls = platforms
 
   .facebook,
   .youtube {
-    color: var(--site-surface-dark);
+    color: var(--social-badge-icon, var(--site-surface-dark));
     background: var(--site-accent);
   }
 
@@ -100,6 +100,6 @@ const controls = platforms
 
   a.social-control:hover .facebook,
   a.social-control:hover .youtube {
-    background: var(--site-text-light);
+    background: var(--social-hover-color, var(--site-text-light));
   }
 </style>

@@ -1,5 +1,5 @@
 ---
-import { Globe, Menu, X } from "lucide-astro";
+import { Globe, LoaderCircle, Menu, X } from "lucide-astro";
 import Brand from "~/components/layout/Brand.astro";
 import EstimateLink from "~/components/layout/EstimateLink.astro";
 import SiteNav from "~/components/layout/SiteNav.astro";
@@ -20,7 +20,7 @@ const languageName = messages[alternate].navigation.languageName;
 const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
 ---
 
-<header class="site-chrome site-header">
+<header class:list={["site-chrome", "site-header", { "home-header": route.kind === "home" }]}>
   <div class="header-inner">
     <div class="header-identity">
       <Brand locale={locale} />
@@ -42,7 +42,8 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
         data-language-switch
         data-keep-section={route.kind === "home" ? "" : undefined}
       >
-        <Globe size={18} aria-hidden="true" />
+        <Globe class="language-globe" size={18} aria-hidden="true" />
+        <LoaderCircle class="language-spinner" size={18} aria-hidden="true" />
         {alternate.toUpperCase()}
       </a>
       <details class="mobile-menu" data-site-menu>
@@ -89,13 +90,21 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
       window.addEventListener("hashchange", updateSection);
       languageLink.addEventListener("click", updateSection);
     }
-    languageLink.addEventListener("click", () => {
+    languageLink.addEventListener("click", (event) => {
+      if (
+        !event.defaultPrevented && event.button === 0 &&
+        !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
+      ) {
+        languageLink.setAttribute("aria-busy", "true");
+      }
+
       try {
         localStorage.setItem("datox-language", languageLink.hreflang);
       } catch {
         // The language link works when browser storage is unavailable.
       }
     });
+    window.addEventListener("pageshow", () => languageLink.removeAttribute("aria-busy"));
   }
 </script>
 
@@ -145,6 +154,27 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
     font-size: 0.875rem;
     font-weight: 700;
     text-decoration: none;
+  }
+
+  .language-spinner,
+  .language-link[aria-busy="true"] .language-globe {
+    display: none;
+  }
+
+  .language-link[aria-busy="true"] .language-spinner {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .language-link[aria-busy="true"] .language-spinner {
+      animation: language-switch-spin 0.8s linear infinite;
+    }
+  }
+
+  @keyframes language-switch-spin {
+    to {
+      transform: rotate(1turn);
+    }
   }
 
   .mobile-menu {
@@ -201,6 +231,16 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
     display: grid;
     gap: 0.625rem;
     padding-block: 0.75rem 1.25rem;
+  }
+
+  @media (width < 62rem) {
+    .home-header .header-inner {
+      padding-inline-start: var(--home-wide-gutter);
+    }
+
+    .language-link::before {
+      border-width: 1px;
+    }
   }
 
   @media (width >= 40rem) {
