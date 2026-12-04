@@ -87,6 +87,22 @@ const year = new Intl.DateTimeFormat("en-US", {
     font-size: 0.625rem;
   }
 
+  @media (width < 48rem) {
+    .site-footer {
+      --footer-mobile-gap: 0.75rem;
+    }
+
+    .footer-row {
+      row-gap: var(--footer-mobile-gap);
+      padding-block-end: 0;
+    }
+
+    .copyright {
+      margin-block-start: var(--footer-mobile-gap);
+      padding-block-start: 0;
+    }
+  }
+
   @media (width >= 48rem) {
     .footer-row {
       grid-template-columns: 24% minmax(0, 56%) 20%;

@@ -116,12 +116,12 @@ export const messages = {
     home: {
       title: "General Contractor in Orange County",
       description:
-        "Construction, renovation, and project management for homes and businesses throughout Orange County.",
+        "Construction and renovation for homes and businesses throughout Orange County.",
       hero: {
         eyebrow: "General Contractor • Orange County",
         heading: "Construction and Remodeling You Can Trust.",
         description:
-          "Quality construction, renovation, and project management for homes and businesses throughout Orange County.",
+          "Quality construction and renovation for homes and businesses throughout Orange County.",
         projects: "View Our Projects",
         imageAlt: "Collage of DATOX construction and remodeling projects",
       },
@@ -253,12 +253,12 @@ export const messages = {
     home: {
       title: "Contratista general en el condado de Orange",
       description:
-        "Servicios de construcción, renovación y gestión de proyectos para hogares y negocios en el condado de Orange.",
+        "Servicios de construcción y renovación para hogares y negocios en el condado de Orange.",
       hero: {
         eyebrow: "Contratista general • Condado de Orange",
         heading: "Construcción y remodelación en las que puedes confiar.",
         description:
-          "Construcción de calidad, renovación y gestión de proyectos para hogares y negocios en todo el condado de Orange.",
+          "Construcción y renovación de calidad para hogares y negocios en todo el condado de Orange.",
         projects: "Ver nuestros proyectos",
         imageAlt:
           "Collage de proyectos de construcción y remodelación de DATOX",

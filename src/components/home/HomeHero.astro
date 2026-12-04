@@ -39,7 +39,7 @@ const copy = messages[locale].home.hero;
       format="webp"
       quality={82}
       widths={[320, 480, 768, 1024, collage.width]}
-      sizes="(min-width: 60rem) max(68vw, 85dvh), max(100vw, 97dvh)"
+      sizes="(min-width: 86rem) max(68vw, 85dvh), (min-width: 75rem) and (not (pointer: coarse)) max(68vw, 85dvh), max(100vw, 85dvh)"
       loading="eager"
       fetchpriority="high"
     />
@@ -48,8 +48,6 @@ const copy = messages[locale].home.hero;
 
 <style>
   .hero {
-    --hero-height: 80dvh;
-
     position: relative;
     isolation: isolate;
     background: radial-gradient(ellipse at 42% 0%, #343a42, transparent 52%),
@@ -64,7 +62,7 @@ const copy = messages[locale].home.hero;
     z-index: 1;
     display: grid;
     align-items: center;
-    min-block-size: var(--hero-height);
+    min-block-size: 70dvh;
   }
 
   .hero-copy {
@@ -140,7 +138,7 @@ const copy = messages[locale].home.hero;
     object-fit: cover;
   }
 
-  @media (width < 60rem) {
+  @media (width < 75rem), (width < 86rem) and (pointer: coarse) {
     .hero {
       overflow: clip;
     }
@@ -149,31 +147,57 @@ const copy = messages[locale].home.hero;
       width: 100%;
     }
 
+    .hero-media::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgb(0 0 0 / 15%), transparent 50%, rgb(0 0 0 / 15%));
+      content: "";
+      pointer-events: none;
+    }
+
     .hero-copy {
       position: relative;
       isolation: isolate;
       inline-size: 100%;
-      padding: var(--home-card-padding);
+      padding-block: var(--home-card-padding);
+      padding-inline: calc(var(--home-card-padding) - 0.25rem);
+      text-align: center;
     }
 
     .hero-copy::before {
+      --fade-overhang: 4.5rem;
+
       position: absolute;
-      inset: -4.5rem 0;
+      inset: calc(-1 * var(--fade-overhang)) 0;
       z-index: -1;
-      background: radial-gradient(
-        ellipse 75% 50% at center,
-        rgb(24 27 30 / 94%) 18%,
-        rgb(24 27 30 / 88%) 43%,
-        rgb(24 27 30 / 65%) 71%,
-        rgb(24 27 30 / 22%) 90%,
-        transparent 100%
+      background: linear-gradient(
+        to bottom,
+        transparent,
+        rgb(24 27 30 / 94%) var(--fade-overhang),
+        rgb(24 27 30 / 88%) 50%,
+        rgb(24 27 30 / 65%) calc(100% - var(--fade-overhang)),
+        transparent
       );
       content: "";
       pointer-events: none;
     }
 
     .hero-eyebrow {
-      color: #ff9552;
+      display: none;
+    }
+
+    h1 {
+      margin-inline: auto;
+      font-size: clamp(2.25rem, 3.9vw, 4rem);
+    }
+
+    .hero-description {
+      max-inline-size: 36ch;
+      margin-inline: auto;
+    }
+
+    .hero-actions {
+      justify-content: center;
     }
 
     .projects-link {
@@ -181,9 +205,8 @@ const copy = messages[locale].home.hero;
     }
   }
 
-  @media (width >= 60rem) {
+  @media (width >= 86rem), (width >= 75rem) and (not (pointer: coarse)) {
     .hero {
-      --hero-height: 70dvh;
       --photo-angle: 11.75vw;
     }
 
