@@ -33,6 +33,12 @@
   --site-motion-duration: 180ms;
 }
 
+@media (width < 48rem) {
+  :root {
+    --site-text-size: 1rem;
+  }
+}
+
 @media (width < 62rem) {
   :root {
     --home-contact-gutter: var(--home-wide-gutter);

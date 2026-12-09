@@ -379,6 +379,12 @@ const fields: {
     color: #ffd2bc;
   }
 
+  @media (width < 48rem) {
+    .estimate-feedback p {
+      font-size: var(--site-text-size);
+    }
+  }
+
   @media (width >= 34rem) {
     .estimate-form {
       grid-template-columns: repeat(2, minmax(0, 1fr));

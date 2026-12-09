@@ -17,6 +17,7 @@ const cards = Object.entries(copy.labels).map(([key, label]) => {
   return {
     label,
     photo,
+    href: projectsPath(locale, photo.categoryId),
     src: photoUrl(photo, 520),
     srcset: photoSources(photo),
   };
@@ -40,16 +41,16 @@ const cards = Object.entries(copy.labels).map(([key, label]) => {
 
     <ul class="recent-grid" role="list">
       {
-        cards.map(({ label, photo, src, srcset }) => (
+        cards.map(({ label, photo, href, src, srcset }) => (
           <li>
             <a
               class="recent-card"
-              href={projectsPath(locale)}
+              href={href}
             >
               <img
                 src={src}
                 srcset={srcset}
-                sizes="(min-width: 64rem) 21vw, (min-width: 22.5rem) 46vw, 90vw"
+                sizes="(min-width: 64rem) 21vw, (min-width: 48rem) 46vw, 50vw"
                 width={photo.width}
                 height={photo.height}
                 loading="lazy"
@@ -111,7 +112,7 @@ const cards = Object.entries(copy.labels).map(([key, label]) => {
     justify-content: center;
     gap: 0.3125rem;
     inline-size: 100%;
-    min-block-size: 2rem;
+    min-block-size: 3rem;
     margin-block-start: 0.5rem;
     padding: 0.25rem 0.75rem;
     border: 1.5px solid var(--site-accent);
@@ -134,6 +135,7 @@ const cards = Object.entries(copy.labels).map(([key, label]) => {
 
   .recent-grid {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.875rem;
     margin: 0;
     padding: 0;
@@ -179,18 +181,29 @@ const cards = Object.entries(copy.labels).map(([key, label]) => {
     line-height: 1.2;
   }
 
-  @media (width >= 22.5rem) {
+  @media (width < 48rem) {
     .recent-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.375rem;
+      margin-inline: calc(-1 * var(--site-gutter));
+      padding-inline: 0.5rem;
+    }
+
+    .recent-grid li {
+      max-inline-size: none;
+      padding-inline: 0;
+    }
+
+    .recent-card {
+      border: 0;
+      border-radius: 0;
+    }
+
+    .recent-card:focus-visible {
+      outline-offset: calc(-1 * var(--site-focus-width));
     }
   }
 
   @media (width >= 64rem) {
-    .recent-work {
-      --card-skew: 16deg;
-      --card-tilt: 4deg;
-    }
-
     .recent-layout {
       grid-template-columns: minmax(0, 20%) minmax(0, 1fr);
       align-items: center;
@@ -203,7 +216,6 @@ const cards = Object.entries(copy.labels).map(([key, label]) => {
 
     .recent-cta {
       gap: 0.25rem;
-      min-block-size: 1.75rem;
       padding-inline: 0.625rem;
     }
 
@@ -213,9 +225,11 @@ const cards = Object.entries(copy.labels).map(([key, label]) => {
     }
 
     .recent-grid {
+      --card-overlap: clamp(1.25rem, 2.5vw, 2.25rem);
+
       display: flex;
       gap: 0;
-      margin-inline-end: clamp(-1.25rem, -1.55vw, -0.5rem);
+      padding-inline: 0.5rem;
     }
 
     .recent-grid li {
@@ -224,23 +238,22 @@ const cards = Object.entries(copy.labels).map(([key, label]) => {
     }
 
     .recent-grid li + li {
-      margin-inline-start: clamp(-1.5rem, -1.9vw, -0.875rem);
+      margin-inline-start: calc(-1 * var(--card-overlap));
     }
 
     .recent-card {
-      aspect-ratio: 29 / 20;
-      transform: skewX(calc(-1 * var(--card-skew))) rotate(calc(-1 * var(--card-tilt)));
-    }
-
-    .recent-card img {
-      transform: rotate(var(--card-tilt)) skewX(var(--card-skew)) scale(1.2);
+      aspect-ratio: 5 / 4;
+      border-width: 3px;
+      transform: rotate(-4deg);
     }
 
     .recent-label {
-      inset-inline-start: 0.75rem;
-      max-inline-size: calc(100% - 1.5rem);
       padding-inline: 0.4375rem;
-      transform: rotate(var(--card-tilt)) skewX(var(--card-skew));
+      font-size: clamp(0.6875rem, 1vw, 0.875rem);
+    }
+
+    .recent-grid li:not(:last-child) .recent-label {
+      max-inline-size: calc(100% - var(--card-overlap) - 1rem);
     }
   }
 </style>

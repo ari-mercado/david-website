@@ -17,8 +17,9 @@ export function homePath(locale: Locale, section?: HomeSection) {
   return section ? `${path}#${section}` : path;
 }
 
-export function projectsPath(locale: Locale) {
-  return getRelativeLocaleUrl(locale, "projects");
+export function projectsPath(locale: Locale, category?: string) {
+  const path = getRelativeLocaleUrl(locale, "projects");
+  return category ? `${path}?${new URLSearchParams({ category })}` : path;
 }
 
 export function estimateReceivedPath(locale: Locale) {

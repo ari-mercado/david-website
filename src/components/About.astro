@@ -167,6 +167,14 @@ const values = [
     }
   }
 
+  @media (width < 48rem) {
+    .about-values {
+      margin-inline: calc(-1 * var(--site-gutter));
+      padding-block: 2rem;
+      border-radius: 0;
+    }
+  }
+
   @media (width >= 62rem) {
     .about-layout {
       grid-template-areas: "photo copy";

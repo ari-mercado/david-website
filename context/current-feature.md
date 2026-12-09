@@ -56,3 +56,39 @@
 **Status:** Implemented and verified with mocked delivery on `feature/emailjs-contact-form`. Live inbox verification is pending. See the [form integration record](features/07-emailjs-contact.md) for verification and Vercel setup.
 
 Owner confirmations for the business details and deployment settings are tracked in the [audit](codebase-audit.md).
+
+## Browser title and shared-link preview
+
+**Status:** Complete and locally verified on `feature/link-preview`. The December 9 public check confirmed the previous version is still live. Deployment requires approval, and the live text-message check follows deployment. See the [link preview feature record](features/08-link-preview.md).
+
+## Desktop Recent Work reference
+
+**Status:** Complete and locally verified on `feature/recent-work-reference`. The running preview on port 4322 shows the updated desktop layout in both languages. See the [desktop reference feature record](features/13-recent-work-reference.md).
+
+## Phone homepage headline
+
+**Status:** Complete and locally verified on `feature/phone-hero-heading`. The running preview on port 4322 shows the larger homepage heading at phone widths in both languages. See the [phone headline feature record](features/14-phone-hero-heading.md).
+
+## Recent Work button height
+
+**Status:** Complete and locally verified on `feature/recent-work-button-height`. The running preview on port 4322 shows the taller button in both languages. See the [button height feature record](features/15-recent-work-button-height.md).
+
+## Phone Recent Work photos
+
+**Status:** The phone grid side inset is complete and locally verified on `feature/phone-recent-work-photos`. Port 4322 shows the 2×2 grid with small side insets on both homepages at phone widths. See the [phone photo feature record](features/16-phone-recent-work-photos.md).
+
+## Projects gallery width
+
+**Status:** Complete and locally verified on `feature/portfolio-gallery-width`. Both Projects pages on port 4322 use the centered 1,400px limit. See the [gallery width feature record](features/17-portfolio-gallery-width.md).
+
+## Phone body copy
+
+**Status:** Complete and locally verified on `feature/phone-body-copy`. The preview on port 4322 shows the smaller body copy at phone widths in both languages. See the [phone body copy feature record](features/18-phone-body-copy.md).
+
+## Phone About photo
+
+**Status:** Complete and locally verified on `feature/phone-about-photo`. Both homepages on port 4322 show the wider, taller About photo at phone widths. See the [phone About photo feature record](features/19-phone-about-photo.md).
+
+## Featured Recent Work photos
+
+**Status:** Complete and locally verified on `feature/recent-work-featured-photos`. Both homepages on port 4322 show the four selected Cloudinary Featured photos, the updated Flooring caption and the localized House Remodel link for Interior Renovation. See the [featured photos feature record](features/20-recent-work-featured-photos.md).

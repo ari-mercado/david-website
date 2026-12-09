@@ -15,7 +15,6 @@ interface Messages {
     linkPending: string;
   };
   home: {
-    title: string;
     description: string;
     hero: {
       eyebrow: string;
@@ -100,7 +99,6 @@ export const messages = {
       linkPending: "Profile URL pending",
     },
     home: {
-      title: "General Contractor in Orange County",
       description:
         "Construction and renovation for homes and businesses throughout Orange County.",
       hero: {
@@ -147,7 +145,7 @@ export const messages = {
         labels: {
           kitchen: "Kitchen Remodel",
           bathroom: "Bathroom Renovation",
-          entry: "Entry Update",
+          entry: "Flooring",
           interior: "Interior Renovation",
         },
       },
@@ -217,7 +215,6 @@ export const messages = {
       linkPending: "Enlace del perfil pendiente",
     },
     home: {
-      title: "Contratista general en el condado de Orange",
       description:
         "Servicios de construcción y renovación para hogares y negocios en el condado de Orange.",
       hero: {
@@ -266,7 +263,7 @@ export const messages = {
         labels: {
           kitchen: "Remodelación de cocina",
           bathroom: "Renovación de baño",
-          entry: "Renovación de entrada",
+          entry: "Pisos",
           interior: "Renovación de interiores",
         },
       },

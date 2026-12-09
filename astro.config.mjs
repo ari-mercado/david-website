@@ -27,6 +27,9 @@ export default defineConfig({
     },
   }),
   site: site?.origin,
+  redirects: {
+    "/": { status: 301, destination: "/landing" },
+  },
   i18n: {
     locales: [...locales],
     defaultLocale,

@@ -4,13 +4,12 @@ import { defaultLocale } from "~/i18n/config";
 import { messages } from "~/i18n/messages";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 
-const { title, description } = messages[defaultLocale].home;
+const { description } = messages[defaultLocale].home;
 ---
 
 <BaseLayout
   locale={defaultLocale}
   route={{ kind: "home" }}
-  title={title}
   description={description}
 >
   <LandingPage locale={defaultLocale} />

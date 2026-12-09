@@ -4,7 +4,6 @@ import "~/styles/base.css";
 import "~/styles/site.css";
 import SiteFooter from "~/components/layout/SiteFooter.astro";
 import SiteHeader from "~/components/layout/SiteHeader.astro";
-import { businessName } from "~/data/business";
 import { type Locale, locales } from "~/i18n/config";
 import { messages } from "~/i18n/messages";
 import { type SiteRoute, sitePath } from "~/i18n/routes";
@@ -12,14 +11,18 @@ import { type SiteRoute, sitePath } from "~/i18n/routes";
 export interface Props {
   locale: Locale;
   route: SiteRoute;
-  title: string;
+  title?: string;
   description: string;
   noindex?: boolean;
 }
 
 const { locale, route, title, description, noindex = false } = Astro.props;
-const canonicalURL = Astro.site && new URL(sitePath(locale, route), Astro.site);
-const pageTitle = `${title} · ${businessName}`;
+const siteName = "Datox Corp";
+const shareTitle = title ? `${title} · ${siteName}` : siteName;
+const shareOrigin =
+  Astro.site ?? (import.meta.env.DEV ? Astro.url : "https://www.datoxcorp.com");
+const shareURL = new URL(sitePath(locale, route), shareOrigin);
+const shareImageURL = new URL("/link-preview.jpg", shareOrigin);
 ---
 
 <!doctype html>
@@ -29,7 +32,7 @@ const pageTitle = `${title} · ${businessName}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
 
-    {canonicalURL && <link rel="canonical" href={canonicalURL} />}
+    {Astro.site && <link rel="canonical" href={shareURL} />}
     {
       Astro.site &&
         locales.map((language) => (
@@ -42,15 +45,21 @@ const pageTitle = `${title} · ${businessName}`;
     }
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <title>{pageTitle}</title>
+    <title>{siteName}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta property="og:title" content={pageTitle} />
+    <meta property="og:title" content={shareTitle} />
     <meta property="og:type" content="website" />
     <meta property="og:description" content={description} />
-    {canonicalURL && <meta property="og:url" content={canonicalURL} />}
+    <meta property="og:url" content={shareURL} />
     <meta property="og:locale" content={messages[locale].openGraphLocale} />
-    <meta property="og:site_name" content={businessName} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:image" content={shareImageURL} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="997" />
+    <meta property="og:image:alt" content={messages[locale].home.hero.imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
 
   <body>

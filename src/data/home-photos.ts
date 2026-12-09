@@ -1,30 +1,34 @@
 import type { Photo } from "~/lib/portfolio-catalog";
 
-// Versioned delivery URLs from the public portfolio collections.
 export const homePhotos = {
+  // Curated from the top-level Featured folder and paired with portfolio filters.
   kitchen: {
+    categoryId: "kitchens",
     originalUrl:
-      "https://res.cloudinary.com/diabmd0ln/image/upload/v1796377340/IMG_5785_q8bfrh.jpg",
+      "https://res.cloudinary.com/diabmd0ln/image/upload/v1769184306/Copy_of_IMG_7300_mxam3k.jpg",
     width: 3024,
     height: 4032,
   },
   bathroom: {
+    categoryId: "bathrooms",
     originalUrl:
-      "https://res.cloudinary.com/diabmd0ln/image/upload/v1796377091/IMG_9050_f4nxc0.jpg",
+      "https://res.cloudinary.com/diabmd0ln/image/upload/v1769184254/Copy_of_IMG_7207_mhi6ph.jpg",
     width: 3024,
     height: 4032,
   },
   entry: {
+    categoryId: "laminate-flooring",
     originalUrl:
-      "https://res.cloudinary.com/diabmd0ln/image/upload/v1796378348/IMG_9664_eq2cgs.jpg",
-    width: 3024,
-    height: 4032,
-  },
-  interior: {
-    originalUrl:
-      "https://res.cloudinary.com/diabmd0ln/image/upload/v1796380105/IMG_9609_uburiq.jpg",
+      "https://res.cloudinary.com/diabmd0ln/image/upload/v1769184293/Copy_of_IMG_7294_khdoqx.jpg",
     width: 4032,
     height: 3024,
+  },
+  interior: {
+    categoryId: "house-remodel",
+    originalUrl:
+      "https://res.cloudinary.com/diabmd0ln/image/upload/v1769184299/Copy_of_IMG_7295_wp0fni.jpg",
+    width: 3024,
+    height: 4032,
   },
   about: {
     originalUrl:
@@ -33,6 +37,6 @@ export const homePhotos = {
     height: 3024,
   },
 } satisfies Record<
-  "kitchen" | "bathroom" | "entry" | "interior" | "about",
-  Photo
->;
+  "kitchen" | "bathroom" | "entry" | "interior",
+  Photo & { categoryId: string }
+> & { about: Photo };
