@@ -18,29 +18,27 @@ const services = [
 ---
 
 <section id="services" class="services" aria-labelledby="services-heading">
-  <div class="site-container">
-    <header class="services-header">
-      <p class="services-eyebrow">{copy.eyebrow}</p>
-      <h2 id="services-heading">{copy.heading}</h2>
-      <p class="services-introduction">{copy.introduction}</p>
-    </header>
+  <header class="site-container services-header">
+    <p class="services-eyebrow">{copy.eyebrow}</p>
+    <h2 id="services-heading">{copy.heading}</h2>
+    <p class="services-introduction">{copy.introduction}</p>
+  </header>
 
-    <ul class="services-grid" role="list">
-      {
-        services.map(({ key, Icon }) => (
-          <li class="service-card">
-            <article class="service-card-content">
-              <div class="service-icon" aria-hidden="true">
-                <Icon size={34} strokeWidth={2.1} />
-              </div>
-              <h3>{copy.cards[key].title}</h3>
-              <p>{copy.cards[key].description}</p>
-            </article>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
+  <ul class="site-container navbar-width services-grid" role="list">
+    {
+      services.map(({ key, Icon }) => (
+        <li class="service-card">
+          <article class="service-card-content">
+            <div class="service-icon" aria-hidden="true">
+              <Icon size={34} strokeWidth={2.1} />
+            </div>
+            <h3>{copy.cards[key].title}</h3>
+            <p>{copy.cards[key].description}</p>
+          </article>
+        </li>
+      ))
+    }
+  </ul>
 </section>
 
 <style>
@@ -99,7 +97,7 @@ const services = [
   .services-grid {
     display: grid;
     gap: clamp(1rem, 2vw, 1.5rem);
-    margin: 0;
+    margin-block: 0;
     padding: 0;
     list-style: none;
   }
@@ -107,29 +105,14 @@ const services = [
   .service-card {
     display: grid;
     padding: 0;
-    filter: drop-shadow(0 4px 4px rgb(24 27 30 / 22%));
   }
 
   .service-card-content {
-    position: relative;
-    isolation: isolate;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     padding: var(--home-card-padding);
-    background: #adb0ba;
-    mask: var(--site-card-corners);
-  }
-
-  .service-card-content::before {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border: 1px solid transparent;
-    background: linear-gradient(145deg, #fafafb, #f7f7f8) padding-box;
-    mask: radial-gradient(calc(1rem + 1px) at 1rem 1rem, transparent 99%, #000) -1rem -1rem;
-    content: "";
-    pointer-events: none;
+    background: var(--site-surface-light);
   }
 
   .service-card-content::after {

@@ -90,3 +90,11 @@ Projects uses the Services eyebrow, heading and summary font sizes, weights, lin
 ### Desktop navbar logo alignment
 
 The homepage navbar logo follows the hero copy’s left edge from 992px upward. The logo keeps its slot in the navbar layout, so its visual offset leaves the Call Us button, navigation and social controls in their original positions. At 1440px the logo and hero start at 72px, the Services cards at 80px and the Projects gallery at 28px. Those three section offsets require separate layout changes to share an edge. Chrome verified the logo within 0.1px of the hero on both localized homepages across the tested desktop widths from 992 to 1920px. The phone and tablet logo, estimate confirmation header, footer and measured section positions matched the baseline. The production build and targeted Stylelint passed.
+
+### Desktop gallery alignment
+
+The Projects photo grid and its loading placeholders share the navbar’s visible edges from 992px upward. The left edge follows the DATOX logo and the right edge follows the language button. The navbar, hero and gallery use the same layout tokens for these offsets. At a 1440px viewport the desktop gallery runs from x=72px to x=1392px. Chrome verified the photo row edges and 12-photo initial batch in both locales across desktop widths from 992 to 1920px. The gallery kept its prior gutters at 390, 820 and 991px. The production build and targeted Stylelint passed.
+
+### Services card alignment and edges
+
+The Services card grid shares the desktop gallery’s navbar alignment from 992px upward. At 1440px the cards run from x=72px to x=1392px. The cards use a solid white surface and square corners. Removing the outline, corner mask and shadow leaves a clean visible edge. The orange accents remain inside the cards. Chrome verified both locales at 390, 820, 991, 992, 1024, 1440 and 1920px, including the existing Services heading and narrow-screen gutters. Both local preview ports were restarted and checked at desktop width after the original server served stale card CSS. The production build and targeted Stylelint passed.

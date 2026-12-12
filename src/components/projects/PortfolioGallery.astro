@@ -25,7 +25,7 @@ const copy = portfolioCopy[locale];
     <button type="button" data-category aria-controls="portfolio-grid" aria-pressed="false"></button>
   </template>
 
-  <div class="portfolio-body" data-body>
+  <div class="navbar-width portfolio-body" data-body>
     <div class="portfolio-skeleton" data-skeleton aria-hidden="true">
       {Array.from({ length: 12 }, () => <span></span>)}
     </div>
@@ -177,10 +177,6 @@ const copy = portfolioCopy[locale];
 
   .portfolio-body {
     --portfolio-gap: 8px;
-
-    inline-size: calc(100% - 2 * clamp(0.75rem, 2.5vw, 1.75rem));
-    max-inline-size: 1400px;
-    margin-inline: auto;
   }
 
   .portfolio-grid,
@@ -277,6 +273,13 @@ const copy = portfolioCopy[locale];
 
     .portfolio-skeleton span:nth-child(n + 7) {
       display: none;
+    }
+  }
+
+  @media (width < 62rem) {
+    .portfolio-body {
+      inline-size: calc(100% - 2 * clamp(0.75rem, 2.5vw, 1.75rem));
+      margin-inline: auto;
     }
   }
 

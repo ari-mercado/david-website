@@ -121,12 +121,10 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
   }
 
   .header-inner {
-    --header-content-width: 90rem;
-
     display: flex;
     align-items: center;
     gap: clamp(0.75rem, 2vw, 1.75rem);
-    max-inline-size: var(--header-content-width);
+    max-inline-size: var(--site-header-content-width);
     min-block-size: calc(var(--site-header-height) - 1px);
     margin-inline: auto;
     padding: 0.1875rem var(--site-gutter);
@@ -349,11 +347,9 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
 
   @media (width >= 62rem) {
     .header-inner {
-      --header-gutter: clamp(1rem, 3.5vw, 3rem);
-
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
-      padding-inline: var(--header-gutter);
+      padding-inline: var(--site-header-desktop-gutter);
     }
 
     .home-header {
@@ -361,8 +357,14 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
     }
 
     .home-header .header-brand {
-      --header-start: calc(max(0px, (100cqw - var(--header-content-width)) / 2) + var(--header-gutter));
-      --hero-start: max(var(--home-wide-gutter), (100cqw - 82rem) / 2);
+      --header-start: calc(
+        max(0px, (100cqw - var(--site-header-content-width)) / 2) +
+        var(--site-header-desktop-gutter)
+      );
+      --hero-start: max(
+        var(--home-wide-gutter),
+        (100cqw - var(--home-hero-content-width)) / 2
+      );
 
       translate: calc(var(--hero-start) - var(--header-start));
     }

@@ -13,6 +13,18 @@ html {
   --site-gutter: var(--home-contact-gutter);
 }
 
+@media (width >= 62rem) {
+  .navbar-width {
+    width: auto;
+    margin-inline:
+      max(var(--home-wide-gutter), (100% - var(--home-hero-content-width)) / 2)
+      calc(
+        max(0px, (100% - var(--site-header-content-width)) / 2) +
+        var(--site-header-desktop-gutter)
+      );
+  }
+}
+
 @media (width >= 64rem) {
   .site-container.home-container {
     --site-gutter: var(--home-wide-gutter);
