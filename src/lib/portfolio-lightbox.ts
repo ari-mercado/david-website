@@ -1,13 +1,14 @@
 import PhotoSwipe from "photoswipe";
-import "photoswipe/style.css";
-import "../styles/portfolio-lightbox.css";
+import photoSwipeStyles from "photoswipe/style.css?inline";
 import type { Locale } from "../i18n/config";
 import { portfolioCopy } from "../i18n/portfolio";
+import lightboxStyles from "../styles/portfolio-lightbox.css?inline";
 import type { Photo } from "./portfolio-catalog";
 import { photoUrl } from "./portfolio-layout";
 
-const maximumWidth = 2400;
-const minimumThumbnailWidth = 120;
+const maximumWidth = 1920;
+const thumbnailWidth = 160;
+let stylesInstalled = false;
 const arrowIcon = `<svg class="pswp__icn" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 export function openPortfolioLightbox(
@@ -16,6 +17,15 @@ export function openPortfolioLightbox(
   locale: Locale,
   closed: () => void,
 ) {
+  // Astro includes ordinary CSS imports in the page head even for this dynamic
+  // module. Keep both stylesheets inside the lightbox chunk until first open.
+  if (!stylesInstalled) {
+    const style = document.createElement("style");
+    style.textContent = photoSwipeStyles + lightboxStyles;
+    document.head.append(style);
+    stylesInstalled = true;
+  }
+
   const copy = portfolioCopy[locale];
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
@@ -50,6 +60,10 @@ export function openPortfolioLightbox(
       }
     },
     showHideAnimationType: reducedMotion ? "none" : "fade",
+    // PhotoSwipe binds keyboard input after opening. Keep the visible controls
+    // usable from the first frame.
+    showAnimationDuration: 0,
+    hideAnimationDuration: 180,
     closeTitle: copy.close,
     arrowPrevTitle: copy.previous,
     arrowPrevSVG: arrowIcon,
@@ -68,6 +82,12 @@ export function openPortfolioLightbox(
   const keyboardFocus = new AbortController();
   let activeThumbnailStart = -1;
   let activeThumbnailEnd = -1;
+  const focusClose = () =>
+    modal.element
+      ?.querySelector<HTMLButtonElement>(".pswp__button--close")
+      ?.focus({ preventScroll: true });
+
+  modal.on("bindEvents", focusClose);
 
   modal.on("uiRegister", () => {
     const toolbar = modal.ui;
@@ -155,7 +175,7 @@ export function openPortfolioLightbox(
                 image.alt = "";
                 image.loading = "lazy";
                 image.decoding = "async";
-                image.src = photoUrl(photo, minimumThumbnailWidth);
+                image.src = photoUrl(photo, thumbnailWidth);
                 button.append(image);
                 return button;
               }),
@@ -228,8 +248,6 @@ export function openPortfolioLightbox(
     scrollRoot.classList.remove(lock);
     throw new Error("PhotoSwipe could not open");
   }
-  modal.element
-    ?.querySelector<HTMLButtonElement>(".pswp__button--close")
-    ?.focus({ preventScroll: true });
+  focusClose();
   return modal;
 }

@@ -2,7 +2,7 @@
 import type { Locale } from "~/i18n/config";
 import { messages } from "~/i18n/messages";
 import { navigationLinks } from "~/i18n/navigation";
-import type { SiteRoute } from "~/i18n/routes";
+import { projectsAnchorPath, type SiteRoute } from "~/i18n/routes";
 
 interface Props {
   locale: Locale;
@@ -23,11 +23,13 @@ const copy = messages[locale].navigation;
     {
       links.map(({ name, href, section }) => {
         const projectsActive = section === "projects" && route.kind === "projects";
+        const integrated = section === "projects" && placement !== "footer";
 
         return (
           <li>
             <a
-              href={href}
+              href={integrated ? projectsAnchorPath(locale) : href}
+              data-projects-link={integrated ? "" : undefined}
               aria-current={projectsActive ? "page" : undefined}
             >
               {name}

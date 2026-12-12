@@ -57,7 +57,7 @@ const controls = platforms
   .social-links {
     display: flex;
     align-items: center;
-    gap: 0.125rem;
+    gap: var(--social-control-gap, 0.125rem);
     padding: 0;
     list-style: none;
   }
@@ -69,7 +69,7 @@ const controls = platforms
   .social-control {
     display: grid;
     place-items: center;
-    min-inline-size: 2.75rem;
+    min-inline-size: var(--social-control-width, 2.75rem);
     min-block-size: 2.75rem;
     color: var(--site-accent);
   }

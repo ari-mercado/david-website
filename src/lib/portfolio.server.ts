@@ -1,17 +1,22 @@
 import { getSecret } from "astro:env/server";
 import { v2 as cloudinary } from "cloudinary";
-import { loadPortfolio, type Portfolio } from "./portfolio-catalog";
+import {
+  allPortfolioPhotos,
+  type Category,
+  loadPortfolio,
+  type PortfolioPhoto,
+} from "./portfolio-catalog";
 import { portfolioSettings } from "./portfolio-settings";
 
 const ttl = portfolioSettings.revalidateSeconds * 1000;
 interface CatalogSnapshot {
-  portfolio: Portfolio;
+  categories: Category[];
+  all: PortfolioPhoto[];
   expires: number;
-  stale: boolean;
 }
 
 let cached: CatalogSnapshot | undefined;
-let pending: Promise<CatalogSnapshot | undefined> | undefined;
+let pending: Promise<CatalogSnapshot> | undefined;
 
 function missingFolder(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
@@ -53,7 +58,6 @@ async function fetchPortfolio() {
     {
       cloudName,
       mode,
-      featuredFolder: "featured",
       async folders(cursor) {
         try {
           return await cloudinary.api.sub_folders("projects", {
@@ -63,7 +67,7 @@ async function fetchPortfolio() {
           });
         } catch (error) {
           // A deleted or yet-to-be-created root is a genuinely empty collection.
-          if (missingFolder(error)) {
+          if (!cursor && missingFolder(error)) {
             return { folders: [] };
           }
           throw error;
@@ -86,35 +90,24 @@ async function fetchPortfolio() {
   );
 }
 
-function getPortfolio() {
+export function getPortfolio() {
   if (cached && cached.expires > Date.now()) return Promise.resolve(cached);
   pending ??= fetchPortfolio()
-    .then((portfolio) => {
-      cached = { portfolio, expires: Date.now() + ttl, stale: false };
+    .then((categories) => {
+      cached = {
+        categories,
+        all: allPortfolioPhotos(categories),
+        expires: Date.now() + ttl,
+      };
       return cached;
     })
     .catch(() => {
       // SDK errors can contain account details. Keep logs and public failures generic.
       console.warn("Portfolio Cloudinary refresh failed.");
-      if (cached)
-        cached = { ...cached, expires: Date.now() + 60_000, stale: true };
-      return cached;
+      throw new Error("Portfolio unavailable");
     })
     .finally(() => {
       pending = undefined;
     });
   return pending;
-}
-
-export async function loadPortfolioPage(response: {
-  status?: number;
-  headers: Headers;
-}) {
-  const snapshot = await getPortfolio();
-  if (!snapshot || snapshot.stale) {
-    response.status = 503;
-    response.headers.set("Cache-Control", "no-store");
-    response.headers.set("Retry-After", "60");
-  }
-  return snapshot?.portfolio;
 }

@@ -6,7 +6,13 @@ export const portfolioCopy = {
       "Explore our construction and remodeling work throughout Orange County.",
     filters: "Filter project photos",
     all: "All Photos",
-    more: "Load more photos",
+    more: "Load More Photos",
+    less: "Show Less",
+    loading: "Loading project photos…",
+    opening: "Opening photo…",
+    openError:
+      "The photo viewer could not open. Select the photo to try again.",
+    noScript: "Enable JavaScript to browse our project photos here.",
     photo: "Project photo {number}",
     open: "Open full-size photo",
     progress: "{shown} of {total} photos",
@@ -23,8 +29,6 @@ export const portfolioCopy = {
     thumbnail: "Go to photo {number}",
     thumbnails: "Photo thumbnails",
     loadError: "This photo could not be loaded.",
-    cta: "Ready to start your project?",
-    ctaDescription: "Tell us about your construction or remodeling plans.",
   },
   es: {
     eyebrow: "Nuestro trabajo",
@@ -34,6 +38,13 @@ export const portfolioCopy = {
     filters: "Filtrar fotos de proyectos",
     all: "Todas las fotos",
     more: "Cargar más fotos",
+    less: "Mostrar menos",
+    loading: "Cargando fotos de proyectos…",
+    opening: "Abriendo la foto…",
+    openError:
+      "No se pudo abrir el visor. Selecciona la foto para volver a intentarlo.",
+    noScript:
+      "Activa JavaScript para explorar las fotos de nuestros proyectos aquí.",
     photo: "Foto de proyecto {number}",
     open: "Abrir foto en tamaño completo",
     progress: "{shown} de {total} fotos",
@@ -52,8 +63,5 @@ export const portfolioCopy = {
     thumbnail: "Ir a la foto {number}",
     thumbnails: "Miniaturas de fotos",
     loadError: "No se pudo cargar esta foto.",
-    cta: "¿Listo para comenzar tu proyecto?",
-    ctaDescription:
-      "Cuéntanos sobre tus planes de construcción o remodelación.",
   },
 } as const;

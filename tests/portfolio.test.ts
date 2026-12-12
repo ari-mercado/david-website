@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  galleryData,
+  allPortfolioPhotos,
   loadPortfolio,
   type PortfolioSource,
 } from "../src/lib/portfolio-catalog.ts";
@@ -41,11 +41,9 @@ function source(override: Partial<PortfolioSource> = {}): PortfolioSource {
             ].map((path) => ({ path })),
           }
         : {
-            folders: [
-              "projects/Bathrooms",
-              "projects/Featured",
-              "archive/Other",
-            ].map((path) => ({ path })),
+            folders: ["projects/Bathrooms", "featured", "archive/Other"].map(
+              (path) => ({ path }),
+            ),
             next_cursor: "next",
           };
     },
@@ -62,7 +60,7 @@ function source(override: Partial<PortfolioSource> = {}): PortfolioSource {
 }
 
 test("discovers immediate categories, excludes Featured and empty folders from the gallery, and shares round-robin data", async () => {
-  const { categories } = await loadPortfolio(source(), 20);
+  const categories = await loadPortfolio(source(), 20);
   assert.deepEqual(
     categories.map(({ id }) => id),
     ["bathrooms", "kitchens"],
@@ -71,22 +69,30 @@ test("discovers immediate categories, excludes Featured and empty folders from t
     categories.map(({ folder }) => folder),
     ["projects/Bathrooms", "projects/Kitchens"],
   );
-  const english = galleryData(categories, "en");
-  const spanish = galleryData(categories, "es");
-  assert.deepEqual(english.all, [0, 1, 2]);
+  const all = allPortfolioPhotos(categories);
   assert.deepEqual(
-    spanish.categories.map(({ label }) => label),
+    all.map(({ id }) => id),
+    ["b", "shared", "k"],
+  );
+  assert.deepEqual(
+    categories.map(({ labels }) => labels.es),
     ["Baños", "Cocinas"],
   );
   assert.deepEqual(
-    spanish.categories.map(({ photos }) => photos),
+    categories.map(({ images }) => images.map(({ id }) => id)),
     [
-      [0, 1],
-      [1, 2],
+      ["b", "shared"],
+      ["shared", "k"],
     ],
   );
-  assert.equal(english.photos[0].alt, "Existing Cloudinary alt");
-  assert.equal("id" in english.photos[0], false);
+  assert.equal(all[0].alt, "Existing Cloudinary alt");
+  assert.deepEqual(Object.keys(all[0]).sort(), [
+    "alt",
+    "height",
+    "id",
+    "originalUrl",
+    "width",
+  ]);
 });
 
 for (const limit of [
@@ -95,7 +101,7 @@ for (const limit of [
 ]) {
   test(`paginates only as needed to return ${limit} eligible unique images`, async () => {
     const requested: number[] = [];
-    const { categories } = await loadPortfolio(
+    const categories = await loadPortfolio(
       source({
         async folders() {
           return { folders: [{ path: "projects/Bathrooms" }] };
@@ -136,7 +142,7 @@ for (const limit of [
 
 test("fixed mode accepts exact public ID folders and uses readable, distinct slugs", async () => {
   const paths = ["projects/Áreas", "projects/Areas"];
-  const { categories } = await loadPortfolio(
+  const categories = await loadPortfolio(
     source({
       mode: "fixed",
       async folders() {
@@ -174,7 +180,7 @@ test("upstream and pagination errors reject while a genuinely empty parent is va
       }),
       20,
     ),
-    { categories: [], featured: [] },
+    [],
   );
   await assert.rejects(
     loadPortfolio(
@@ -200,61 +206,28 @@ test("upstream and pagination errors reject while a genuinely empty parent is va
   );
 });
 
-test("collects up to three distinct photos from the exact Featured folder in source order", async () => {
-  const folder = "featured";
-  const requests: [string, number, string | undefined][] = [];
-  const { categories, featured } = await loadPortfolio(
+test("skips resources without an immutable asset ID and keeps raw fallback labels", async () => {
+  const folder = "projects/New_Untranslated-Category";
+  const categories = await loadPortfolio(
     source({
-      featuredFolder: folder,
       async folders() {
-        return { folders: [{ path: "projects/Featured" }] };
-      },
-      async resources(path, limit, cursor) {
-        requests.push([path, limit, cursor]);
-        return cursor
-          ? {
-              resources: [photo("older", folder), photo("oldest", folder)],
-              next_cursor: "unused",
-            }
-          : {
-              resources: [
-                photo("newest", folder),
-                photo("newest", folder),
-                photo("nested", `${folder}/nested`),
-              ],
-              next_cursor: "page2",
-            };
-      },
-    }),
-    20,
-  );
-
-  assert.deepEqual(requests, [
-    [folder, 3, undefined],
-    [folder, 2, "page2"],
-  ]);
-  assert.deepEqual(
-    featured.map(({ originalUrl }) => originalUrl.split("/").at(-1)),
-    ["newest.jpg", "older.jpg", "oldest.jpg"],
-  );
-  assert.deepEqual(galleryData(categories, "en").all, []);
-});
-
-test("returns a partial Featured collection when fewer photos are available", async () => {
-  const folder = "featured";
-  const { featured } = await loadPortfolio(
-    source({
-      featuredFolder: folder,
-      async folders() {
-        return { folders: [] };
+        return { folders: [{ path: folder }] };
       },
       async resources() {
-        return { resources: [photo("only", folder)] };
+        return {
+          resources: [
+            { ...photo("no-asset-id", folder), asset_id: undefined },
+            photo("valid-asset-id", folder),
+          ],
+        };
       },
     }),
     20,
   );
-  assert.equal(featured.length, 1);
+  assert.equal(categories[0].id, "new-untranslated-category");
+  assert.equal(categories[0].labels.es, "New_Untranslated-Category");
+  assert.equal(categories[0].images.length, 1);
+  assert.equal(categories[0].images[0].id, "valid-asset-id");
 });
 
 test("completed rows align, incomplete rows remain compact and panoramas fit", () => {

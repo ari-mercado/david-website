@@ -1,235 +1,363 @@
+import type { Locale } from "../i18n/config";
 import { portfolioCopy } from "../i18n/portfolio";
-import type { GalleryData } from "./portfolio-catalog";
 import {
-  layoutPortfolio,
-  photoRatio,
-  photoSources,
-  photoUrl,
-  portfolioPhotoSizes,
-} from "./portfolio-layout";
-import { portfolioSettings } from "./portfolio-settings";
+  categoryFromLocation,
+  fetchPortfolioBatch,
+  updatePortfolioLocation,
+} from "./portfolio-api";
+import type { PortfolioBatch, PortfolioCategory } from "./portfolio-catalog";
+import { layoutPortfolio, photoSources, photoUrl } from "./portfolio-layout";
 
-class PortfolioGallery extends HTMLElement {
-  #cleanup?: () => void;
+const galleryWidths = [320, 480, 640, 800, 960];
+const motion = "(prefers-reduced-motion: reduce)";
 
-  connectedCallback() {
-    const grid = this.querySelector<HTMLElement>("[data-grid]");
-    const filters = this.querySelector<HTMLElement>("[data-filters]");
-    const template = this.querySelector<HTMLTemplateElement>(
-      "[data-tile-template]",
+export function initializePortfolio(
+  section: HTMLElement,
+  locale: Locale,
+  size: 6 | 12,
+  initialCategory: string,
+  initialBatch: PortfolioBatch,
+) {
+  const grid = section.querySelector<HTMLElement>("[data-grid]");
+  const filters = section.querySelector<HTMLElement>("[data-filters]");
+  const tileTemplate = section.querySelector<HTMLTemplateElement>(
+    "[data-tile-template]",
+  );
+  const categoryTemplate = section.querySelector<HTMLTemplateElement>(
+    "[data-category-template]",
+  );
+  const more = section.querySelector<HTMLButtonElement>("[data-more]");
+  const less = section.querySelector<HTMLButtonElement>("[data-less]");
+  const retry = section.querySelector<HTMLButtonElement>("[data-retry]");
+  const status = section.querySelector<HTMLElement>("[data-status]");
+  const message = section.querySelector<HTMLElement>("[data-message]");
+  if (
+    !grid ||
+    !filters ||
+    !tileTemplate ||
+    !categoryTemplate ||
+    !more ||
+    !less ||
+    !retry ||
+    !status ||
+    !message
+  )
+    throw new Error("Missing portfolio controls");
+
+  const copy = portfolioCopy[locale];
+  let categories = initialBatch.categories ?? [];
+  let selected = initialCategory;
+  let photos = initialBatch.photos;
+  let total = initialBatch.total;
+  let nextPage = 1;
+  let request = 0;
+  let busy = false;
+  let retryAction: (() => void) | undefined;
+  let opening = false;
+  let lightbox:
+    | ReturnType<typeof import("./portfolio-lightbox").openPortfolioLightbox>
+    | undefined;
+  let transition: ViewTransition | undefined;
+  let measuredWidth = 0;
+
+  const setMessage = (text: string, retryWork?: () => void) => {
+    message.textContent = text;
+    message.hidden = !text;
+    retryAction = retryWork;
+    retry.hidden = !retryWork;
+  };
+
+  const setBusy = (loading: boolean) => {
+    busy = loading;
+    more.disabled = loading;
+    less.disabled = loading;
+    retry.disabled = loading;
+    grid.setAttribute("aria-busy", String(loading));
+    if (loading) status.textContent = copy.loading;
+  };
+
+  const updateControls = () => {
+    more.hidden = nextPage * size >= total;
+    less.hidden = nextPage === 1;
+    status.textContent = photos.length
+      ? copy.progress
+          .replace("{shown}", String(photos.length))
+          .replace("{total}", String(Math.max(photos.length, total)))
+      : copy.empty;
+  };
+
+  const renderFilters = (items: PortfolioCategory[]) => {
+    const current = new Map(
+      [...filters.querySelectorAll<HTMLButtonElement>("[data-category]")].map(
+        (button) => [button.dataset.category, button],
+      ),
     );
-    const more = this.querySelector<HTMLButtonElement>("[data-more]");
-    const status = this.querySelector<HTMLElement>("[data-status]");
-    if (
-      !grid ||
-      !filters ||
-      !template ||
-      !more ||
-      !status ||
-      !this.dataset.catalog
-    )
-      return;
-
-    const catalog: GalleryData = JSON.parse(this.dataset.catalog);
-    const locale = this.lang === "es" ? "es" : "en";
-    const copy = portfolioCopy[locale];
-    const displayNumbers = new Map(
-      catalog.all.map((photo, index) => [photo, index + 1]),
-    );
-    const buttons = [
-      ...filters.querySelectorAll<HTMLButtonElement>("[data-category]"),
-    ];
-    const abort = new AbortController();
-    const { signal } = abort;
-    const batch = portfolioSettings.batchSize;
-    let selected = "";
-    let count = batch;
-    let active: number[] = [];
-    let opening = false;
-    let lightbox:
-      | ReturnType<typeof import("./portfolio-lightbox").openPortfolioLightbox>
-      | undefined;
-
-    function label(index: number) {
-      return (
-        catalog.photos[index].alt ||
-        copy.photo.replace("{number}", String(displayNumbers.get(index)))
+    for (const { id, labels } of items) {
+      const button =
+        current.get(id) ??
+        (categoryTemplate.content.firstElementChild?.cloneNode(
+          true,
+        ) as HTMLButtonElement);
+      button.dataset.category = id;
+      button.textContent = labels[locale];
+      if (!button.isConnected) filters.append(button);
+      current.delete(id);
+    }
+    current.delete("all");
+    for (const button of current.values()) button.remove();
+    for (const button of filters.querySelectorAll<HTMLButtonElement>(
+      "[data-category]",
+    )) {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.category === selected),
       );
     }
+    filters.hidden = items.length === 0;
+  };
 
-    const layout = () => {
-      const width = grid.getBoundingClientRect().width;
-      if (!width) return;
-      const gap = Number.parseFloat(getComputedStyle(grid).columnGap);
-      const tiles = [
-        ...grid.querySelectorAll<HTMLAnchorElement>("[data-photo]"),
-      ];
-      const sizes = layoutPortfolio(
-        tiles.map((tile) => catalog.photos[Number(tile.dataset.photo)]),
-        width,
-        gap,
-      );
-
-      for (const [position, tile] of tiles.entries()) {
-        const size = sizes[position];
-        tile.style.setProperty(
-          "--tile-width",
-          `${Math.max(0, size.width - 0.02)}px`,
-        );
-        tile.style.setProperty("--tile-height", `${size.height}px`);
-      }
-    };
-
-    const render = (reset: boolean) => {
-      if (reset) {
-        const first = [...grid.children].map((node) =>
-          Number((node as HTMLElement).dataset.photo),
-        );
-        if (
-          first.length !== Math.min(count, active.length) ||
-          first.some((index, position) => index !== active[position])
-        ) {
-          grid.textContent = "";
-        }
-      }
-
-      const start = grid.childElementCount;
-      const additions = document.createDocumentFragment();
-      for (const index of active.slice(start, count)) {
-        const photo = catalog.photos[index];
-        const tile = template.content.children[0].cloneNode(
+  const layout = (animateAdditions = false) => {
+    const width = grid.getBoundingClientRect().width;
+    if (!width) return;
+    measuredWidth = width;
+    const gap = Number.parseFloat(getComputedStyle(grid).columnGap);
+    const sizes = layoutPortfolio(photos, width, gap, window.innerWidth);
+    const existing = new Map(
+      [...grid.querySelectorAll<HTMLAnchorElement>("[data-photo]")].map(
+        (tile) => [tile.dataset.photo, tile],
+      ),
+    );
+    const tiles = photos.map((photo, position) => {
+      const previous = existing.get(photo.id);
+      const tile =
+        previous ??
+        (tileTemplate.content.firstElementChild?.cloneNode(
           true,
-        ) as HTMLAnchorElement;
-        const image = tile.querySelector("img");
-        if (!image) continue;
-        tile.dataset.photo = String(index);
-        tile.href = photo.originalUrl;
-        tile.setAttribute("aria-label", `${copy.open}: ${label(index)}`);
-        tile.style.setProperty("--tile-ratio", String(photoRatio(photo)));
-        image.alt = label(index);
+        ) as HTMLAnchorElement);
+      const { width, height } = sizes[position];
+      const image = tile.querySelector("img");
+      if (!image) return tile;
+      tile.style.setProperty("--tile-width", `${width - 0.02}px`);
+      tile.style.setProperty("--tile-height", `${height}px`);
+      image.sizes = `auto, ${Math.ceil(width)}px`;
+      const alt =
+        photo.alt || copy.photo.replace("{number}", String(position + 1));
+      tile.setAttribute("aria-label", `${copy.open} · ${alt}`);
+      image.alt = alt;
+      if (!previous) {
+        tile.dataset.photo = photo.id;
+        tile.href = photoUrl(photo, 1920);
         image.width = photo.width;
         image.height = photo.height;
-        image.sizes = portfolioPhotoSizes;
-        image.srcset = photoSources(photo);
-        image.src = photoUrl(photo, 520);
-        additions.append(tile);
+        image.srcset = photoSources(photo, galleryWidths);
+        image.src = photoUrl(photo, 480);
+        if (animateAdditions) tile.dataset.entering = "";
       }
-      grid.append(additions);
-      layout();
-      status.textContent = copy.progress
-        .replace("{shown}", String(grid.childElementCount))
-        .replace("{total}", String(active.length));
-      more.hidden = grid.childElementCount >= active.length;
-    };
+      existing.delete(photo.id);
+      return tile;
+    });
+    for (const tile of existing.values()) tile.remove();
+    tiles.forEach((tile, index) => {
+      if (tile !== grid.children[index])
+        grid.insertBefore(tile, grid.children[index] ?? null);
+    });
+  };
 
-    const choose = (category: string | null) => {
-      const item = catalog.categories.find(({ id }) => id === category);
-      const id = item?.id ?? "all";
-      if (id === selected) return;
-      selected = id;
-      active = item?.photos ?? catalog.all;
-      count = batch;
-      for (const button of buttons)
-        button.setAttribute(
-          "aria-pressed",
-          String(button.dataset.category === id),
-        );
-      render(true);
-    };
-
-    const selectFromLocation = () =>
-      choose(new URL(location.href).searchParams.get("category"));
-    selectFromLocation();
-    delete this.dataset.pendingFilter;
-    layout();
-    filters.inert = false;
-
-    const changeCategory = (id: string) => {
-      const url = new URL(location.href);
-      if (id === "all") url.searchParams.delete("category");
-      else url.searchParams.set("category", id);
-      if (url.href !== location.href) history.pushState(history.state, "", url);
-      choose(id);
-    };
-
-    for (const button of buttons) {
-      button.addEventListener(
-        "click",
-        () => changeCategory(button.dataset.category ?? "all"),
-        { signal },
-      );
+  const markVisibleTiles = () => {
+    for (const tile of grid.querySelectorAll<HTMLElement>("[data-photo]")) {
+      const bounds = tile.getBoundingClientRect();
+      if (bounds.bottom > 0 && bounds.top < window.innerHeight)
+        tile.style.viewTransitionName = `photo-${CSS.escape(tile.dataset.photo ?? "")}`;
     }
+  };
 
-    more.addEventListener(
-      "click",
-      () => {
-        const firstNew = grid.childElementCount;
-        count += batch;
-        render(false);
+  const clearTransitionNames = () => {
+    for (const tile of grid.querySelectorAll<HTMLElement>("[data-photo]"))
+      tile.style.removeProperty("view-transition-name");
+  };
+
+  const updateWithTransition = async (update: () => void) => {
+    if (
+      !document.startViewTransition ||
+      matchMedia(motion).matches ||
+      section.getBoundingClientRect().top >= window.innerHeight ||
+      section.getBoundingClientRect().bottom <= 0
+    ) {
+      update();
+      return;
+    }
+    if (transition) {
+      transition.skipTransition();
+      await transition.finished.catch(() => undefined);
+    }
+    const root = document.documentElement;
+    root.classList.add("portfolio-transition");
+    markVisibleTiles();
+    const current = document.startViewTransition(() => {
+      clearTransitionNames();
+      update();
+      markVisibleTiles();
+    });
+    transition = current;
+    void current.finished
+      .catch(() => undefined)
+      .finally(() => {
+        if (transition === current) {
+          clearTransitionNames();
+          root.classList.remove("portfolio-transition");
+          transition = undefined;
+        }
+      });
+    await current.updateCallbackDone;
+  };
+
+  const select = async (category: string, mode: "push" | "history") => {
+    const token = ++request;
+    if (category === selected) {
+      setBusy(false);
+      setMessage(photos.length ? "" : copy.empty);
+      updateControls();
+      if (mode === "push") updatePortfolioLocation(selected, "push");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      let id = category;
+      let result = await fetchPortfolioBatch(id, size);
+      if (token !== request) return;
+      if (!result) {
+        id = "all";
+        result = await fetchPortfolioBatch(id, size);
+      }
+      if (token !== request) return;
+      if (!result) throw new Error("Missing default gallery");
+      const batch = result;
+      await updateWithTransition(() => {
+        if (token !== request) return;
+        selected = id;
+        photos = batch.photos;
+        total = batch.total;
+        nextPage = 1;
+        categories = batch.categories ?? categories;
+        renderFilters(categories);
+        layout();
+        setMessage(photos.length ? "" : copy.empty);
+        updateControls();
+        if (mode === "push" || category !== id)
+          updatePortfolioLocation(id, mode === "push" ? "push" : "replace");
+      });
+    } catch {
+      if (token !== request) return;
+      setMessage(copy.unavailable, () => void select(category, mode));
+      status.textContent = copy.unavailable;
+    } finally {
+      if (token === request) setBusy(false);
+    }
+  };
+
+  const loadMore = async () => {
+    if (busy || more.hidden) return;
+    const token = ++request;
+    setBusy(true);
+    setMessage("");
+    try {
+      const batch = await fetchPortfolioBatch(selected, size, nextPage);
+      if (token !== request) return;
+      if (!batch) throw new Error("Category unavailable");
+      const ids = new Set(photos.map(({ id }) => id));
+      const firstNew = photos.length;
+      photos = photos.concat(batch.photos.filter(({ id }) => !ids.has(id)));
+      total = batch.total;
+      nextPage += 1;
+      layout(true);
+      updateControls();
+      if (document.activeElement === more || document.activeElement === retry)
         (grid.children[firstNew] as HTMLElement | undefined)?.focus({
           preventScroll: true,
         });
-      },
-      { signal },
-    );
+    } catch {
+      if (token !== request) return;
+      setMessage(copy.unavailable, () => void loadMore());
+      status.textContent = copy.unavailable;
+    } finally {
+      if (token === request) setBusy(false);
+    }
+  };
 
-    grid.addEventListener(
-      "click",
-      async (event) => {
-        if (
-          !(event.target instanceof Element) ||
-          event.button ||
-          event.ctrlKey ||
-          event.metaKey ||
-          event.shiftKey ||
-          event.altKey ||
-          event.defaultPrevented
-        )
-          return;
-        const tile = event.target.closest<HTMLAnchorElement>("[data-photo]");
-        if (!tile) return;
-        const index = active.indexOf(Number(tile.dataset.photo));
-        if (index < 0) return;
-        event.preventDefault();
-        if (opening || lightbox) return;
-        opening = true;
-        const slides = active.map((photo) => ({
-          ...catalog.photos[photo],
-          alt: label(photo),
-        }));
-        try {
-          const { openPortfolioLightbox } = await import(
-            "./portfolio-lightbox"
-          );
-          if (!signal.aborted)
-            lightbox = openPortfolioLightbox(slides, index, locale, () => {
-              lightbox = undefined;
-              if (tile.isConnected) tile.focus({ preventScroll: true });
-            });
-        } catch {
-          if (!signal.aborted) window.location.assign(tile.href);
-        } finally {
-          opening = false;
-        }
-      },
-      { signal },
-    );
+  filters.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const category =
+      event.target.closest<HTMLButtonElement>("[data-category]")?.dataset
+        .category;
+    if (category) void select(category, "push");
+  });
+  more.addEventListener("click", () => void loadMore());
+  retry.addEventListener("click", () => retryAction?.());
+  less.addEventListener("click", () => {
+    if (busy) return;
+    photos = photos.slice(0, size);
+    nextPage = 1;
+    setMessage("");
+    layout();
+    updateControls();
+    more.focus({ preventScroll: true });
+    more.scrollIntoView({ block: "nearest" });
+  });
 
-    window.addEventListener("popstate", selectFromLocation, { signal });
-    const resize = new ResizeObserver(layout);
-    resize.observe(grid, { box: "content-box" });
-    this.#cleanup = () => {
-      abort.abort();
-      resize.disconnect();
-      lightbox?.destroy();
-    };
-  }
+  grid.addEventListener("click", async (event) => {
+    if (
+      !(event.target instanceof Element) ||
+      event.button ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.defaultPrevented
+    )
+      return;
+    const tile = event.target.closest<HTMLAnchorElement>("[data-photo]");
+    const index = photos.findIndex(({ id }) => id === tile?.dataset.photo);
+    if (!tile || index < 0) return;
+    event.preventDefault();
+    if (opening || lightbox) return;
+    opening = true;
+    tile.setAttribute("aria-busy", "true");
+    status.textContent = copy.opening;
+    const slides = photos.map((photo, position) => ({
+      ...photo,
+      alt: photo.alt || copy.photo.replace("{number}", String(position + 1)),
+    }));
+    try {
+      const { openPortfolioLightbox } = await import("./portfolio-lightbox");
+      if (!tile.isConnected) return;
+      lightbox = openPortfolioLightbox(slides, index, locale, () => {
+        lightbox = undefined;
+        if (tile.isConnected) tile.focus({ preventScroll: true });
+      });
+      updateControls();
+    } catch {
+      setMessage(copy.openError);
+      status.textContent = copy.openError;
+    } finally {
+      tile.removeAttribute("aria-busy");
+      opening = false;
+    }
+  });
 
-  disconnectedCallback() {
-    this.#cleanup?.();
-  }
-}
+  window.addEventListener("popstate", () => {
+    if (categoryFromLocation() !== selected || busy)
+      void select(categoryFromLocation(), "history");
+  });
+  renderFilters(categories);
+  layout();
+  setMessage(photos.length ? "" : copy.empty);
+  updateControls();
 
-if (!customElements.get("portfolio-gallery")) {
-  customElements.define("portfolio-gallery", PortfolioGallery);
+  const resize = () => {
+    if (grid.getBoundingClientRect().width !== measuredWidth) layout();
+  };
+  if (typeof ResizeObserver !== "undefined")
+    new ResizeObserver(resize).observe(grid);
+  else window.addEventListener("resize", resize);
 }

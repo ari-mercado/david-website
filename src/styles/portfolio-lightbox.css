@@ -44,13 +44,11 @@ html.portfolio-lightbox-open {
 .portfolio-lightbox .pswp__button--close {
   position: fixed;
   z-index: 11;
-  inset-block-start: calc(
-    max(0.625rem, env(safe-area-inset-top)) +
-    min(8rem, 30svh)
-  );
+  inset-block-start: max(0.625rem, env(safe-area-inset-top));
   inset-inline-end: max(0.625rem, env(safe-area-inset-right));
   inline-size: 48px;
   block-size: 48px;
+  border: 2px solid var(--site-accent);
   border-radius: 50%;
   color: var(--site-text-dark);
   background: white;

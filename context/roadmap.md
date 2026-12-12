@@ -16,3 +16,5 @@ The current feature and review status live in [current-feature.md](current-featu
 | 10 | Owner review and release | Share the preview, verification results and outstanding issues. Wait for explicit approval before merging or deploying to production. |
 
 Contact and brand confirmations can be collected before their implementation phases. The release depends on a working estimate flow, verified business information and a confirmed production domain. See the [release acceptance criteria](../CODEX-BRIEF.md#release-acceptance-criteria).
+
+The [integrated homepage portfolio](features/integrated-portfolio/README.md) supersedes the standalone Phase 7 portfolio. Its landing pages, API cache and redirects require the integrated feature’s preview verification before release.

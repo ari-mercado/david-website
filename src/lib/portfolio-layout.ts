@@ -1,8 +1,5 @@
 import type { Photo } from "./portfolio-catalog";
 
-export const portfolioPhotoSizes =
-  "auto, (width < 40rem) 100vw, (width < 64rem) 50vw, 35vw";
-
 export function photoUrl(photo: Photo, width: number) {
   return photo.originalUrl.replace(
     "/image/upload/",
@@ -28,9 +25,14 @@ export function photoRatio(photo: Photo) {
   return Math.min(4, Math.max(0.42, photo.width / photo.height));
 }
 
-export function layoutPortfolio(photos: Photo[], width: number, gap: number) {
-  const phone = width < 640;
-  const tablet = width < 1024;
+export function layoutPortfolio(
+  photos: Photo[],
+  width: number,
+  gap: number,
+  viewportWidth = width,
+) {
+  const phone = viewportWidth < 640;
+  const tablet = viewportWidth < 1024;
   const idealHeight = phone
     ? width * 0.52
     : tablet

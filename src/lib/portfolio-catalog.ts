@@ -7,27 +7,26 @@ export interface Photo {
   alt?: string;
 }
 
-interface Asset extends Photo {
+export interface PortfolioPhoto extends Photo {
   id: string;
-  publicId: string;
 }
 
 export interface Category {
   id: string;
   folder: string;
   labels: Record<Locale, string>;
-  images: Asset[];
+  images: PortfolioPhoto[];
 }
 
-export interface Portfolio {
-  categories: Category[];
-  featured: Photo[];
+export interface PortfolioCategory {
+  id: string;
+  labels: Record<Locale, string>;
 }
 
-export interface GalleryData {
-  photos: Photo[];
-  all: number[];
-  categories: { id: string; label: string; photos: number[] }[];
+export interface PortfolioBatch {
+  photos: PortfolioPhoto[];
+  total: number;
+  categories?: PortfolioCategory[];
 }
 
 interface Resource {
@@ -48,7 +47,6 @@ interface Resource {
 export interface PortfolioSource {
   cloudName: string;
   mode: "dynamic" | "fixed";
-  featuredFolder?: string;
   folders(cursor?: string): Promise<{
     folders: { path: string }[];
     next_cursor?: string;
@@ -116,7 +114,7 @@ function parseAsset(
   resource: Resource,
   folder: string,
   source: PortfolioSource,
-): Asset | undefined {
+): PortfolioPhoto | undefined {
   const { public_id, secure_url, width, height, version, format } = resource;
   const actualFolder =
     source.mode === "dynamic"
@@ -126,6 +124,7 @@ function parseAsset(
     actualFolder !== folder ||
     (resource.status !== undefined && resource.status !== "active") ||
     (resource.access_mode !== undefined && resource.access_mode !== "public") ||
+    !resource.asset_id ||
     !public_id ||
     !width ||
     !height ||
@@ -156,8 +155,7 @@ function parseAsset(
   const meta = resource.context?.custom?.alt ?? resource.context?.alt;
   const alt = typeof meta === "string" ? meta.trim() : undefined;
   return {
-    id: resource.asset_id || public_id,
-    publicId: public_id,
+    id: resource.asset_id,
     originalUrl: secure_url,
     width,
     height,
@@ -165,12 +163,10 @@ function parseAsset(
   };
 }
 
-const featuredLimit = 3;
-
 export async function loadPortfolio(
   source: PortfolioSource,
   cap: number,
-): Promise<Portfolio> {
+): Promise<Category[]> {
   const paths = new Set<string>();
   const cursors = new Set<string>();
   let cursor: string | undefined;
@@ -183,9 +179,7 @@ export async function loadPortfolio(
   } while (cursor);
 
   const categories: Category[] = [];
-  const categoryPaths = [...paths]
-    .sort()
-    .filter((path) => path.toLowerCase() !== "projects/featured");
+  const categoryPaths = [...paths].sort();
   const bases = categoryPaths.map((path) =>
     slugBase(path.slice("projects/".length)),
   );
@@ -197,7 +191,7 @@ export async function loadPortfolio(
   }
 
   async function readPhotos(folder: string, limit: number) {
-    const images = new Map<string, Asset>();
+    const images = new Map<string, PortfolioPhoto>();
     const assetCursors = new Set<string>();
     let assetCursor: string | undefined;
     do {
@@ -221,8 +215,7 @@ export async function loadPortfolio(
     if (images.length === 0) return;
     const base = bases[index];
     const id = repeatedBases.has(base) ? `${base}-${folderHash(folder)}` : base;
-    const name = folder.slice("projects/".length).replace(/[_-]+/g, " ").trim();
-    const fallback = name.charAt(0).toLocaleUpperCase() + name.slice(1);
+    const fallback = folder.slice("projects/".length);
     return {
       id,
       folder,
@@ -245,42 +238,20 @@ export async function loadPortfolio(
       if (category) categories.push(category);
     }
   }
-  const { featuredFolder } = source;
-  const featured = featuredFolder
-    ? await readPhotos(featuredFolder, featuredLimit).catch(() => {
-        console.warn("Featured Cloudinary photos could not be loaded.");
-        return [];
-      })
-    : [];
-  return { categories, featured };
+  return categories;
 }
 
-export function galleryData(catalog: Category[], locale: Locale): GalleryData {
-  const photos: Photo[] = [];
-  const keys = new Map<string, number>();
-  const categories = catalog.map(({ id, labels, images }) => ({
-    id,
-    label: labels[locale],
-    photos: images.map(({ id: assetId, originalUrl, width, height, alt }) => {
-      const existing = keys.get(assetId);
-      if (existing !== undefined) return existing;
-      const index = photos.length;
-      keys.set(assetId, index);
-      photos.push({ originalUrl, width, height, alt });
-      return index;
-    }),
-  }));
-
-  const all = new Set<number>();
+export function allPortfolioPhotos(categories: Category[]) {
+  const all = new Map<string, PortfolioPhoto>();
   const maxLength = Math.max(
     0,
-    ...categories.map(({ photos }) => photos.length),
+    ...categories.map(({ images }) => images.length),
   );
   for (let offset = 0; offset < maxLength; offset++) {
-    for (const category of categories) {
-      const index = category.photos[offset];
-      if (index !== undefined) all.add(index);
+    for (const { images } of categories) {
+      const photo = images[offset];
+      if (photo && !all.has(photo.id)) all.set(photo.id, photo);
     }
   }
-  return { photos, all: [...all], categories };
+  return [...all.values()];
 }

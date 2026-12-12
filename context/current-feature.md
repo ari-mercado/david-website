@@ -92,3 +92,11 @@ Owner confirmations for the business details and deployment settings are tracked
 ## Featured Recent Work photos
 
 **Status:** Complete and locally verified on `feature/recent-work-featured-photos`. Both homepages on port 4322 show the four selected Cloudinary Featured photos, the updated Flooring caption and the localized House Remodel link for Interior Renovation. See the [featured photos feature record](features/20-recent-work-featured-photos.md).
+
+## Integrated homepage portfolio
+
+**Status:** Complete and locally verified on `feature/integrated-portfolio`. Ready for review. Hosted cache behavior, deployed redirects and live EmailJS inbox delivery remain pending an approved preview.
+
+- Both landing pages use the three verified Cloudinary hero assets and load Projects on demand. Existing localized Projects URLs redirect to the new section.
+- Chrome verified both locales, deferred loading, justified rows, the carousel and mocked EmailJS delivery. The five preserved sections match the baseline at desktop, tablet and phone widths.
+- Median mobile Lighthouse performance improved from 94 to 97 and LCP from 2.86s to 2.03s. See the [feature plan and verification record](features/integrated-portfolio/README.md) for the complete results and preview checks.

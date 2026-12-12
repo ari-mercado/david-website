@@ -23,7 +23,9 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
 <header class:list={["site-chrome", "site-header", { "home-header": route.kind === "home" }]}>
   <div class="header-inner">
     <div class="header-identity">
-      <Brand locale={locale} />
+      <div class="header-brand">
+        <Brand locale={locale} />
+      </div>
       <div class="header-estimate">
         <EstimateLink locale={locale} compact />
       </div>
@@ -54,7 +56,7 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
         <div class="mobile-panel">
           <div class="site-container mobile-inner">
             <SiteNav locale={locale} route={route} placement="mobile" />
-            {showSocials && <SocialLinks locale={locale} />}
+            <div class="mobile-estimate"><EstimateLink locale={locale} compact /></div>
           </div>
         </div>
       </details>
@@ -82,9 +84,14 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
       const updateSection = () => {
         const hash = window.location.hash;
         languageLink.hash = document.getElementById(hash.slice(1)) ? hash : "";
+        const category = new URLSearchParams(window.location.search).get("category");
+        languageLink.search = category ? new URLSearchParams({ category }).toString() : "";
       };
       updateSection();
       window.addEventListener("hashchange", updateSection);
+      window.addEventListener("popstate", updateSection);
+      languageLink.addEventListener("pointerenter", updateSection);
+      languageLink.addEventListener("focus", updateSection);
       languageLink.addEventListener("click", updateSection);
     }
     languageLink.addEventListener("click", (event) => {
@@ -114,10 +121,12 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
   }
 
   .header-inner {
+    --header-content-width: 90rem;
+
     display: flex;
     align-items: center;
     gap: clamp(0.75rem, 2vw, 1.75rem);
-    max-inline-size: 90rem;
+    max-inline-size: var(--header-content-width);
     min-block-size: calc(var(--site-header-height) - 1px);
     margin-inline: auto;
     padding: 0.1875rem var(--site-gutter);
@@ -138,9 +147,18 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
     gap: 0.5rem;
   }
 
+  .header-brand {
+    display: grid;
+  }
+
   .desktop-nav,
-  .header-social {
+  .mobile-estimate {
     display: none;
+  }
+
+  .header-social {
+    --social-control-width: 2.5rem;
+    --social-control-gap: 0px;
   }
 
   .language-link {
@@ -267,8 +285,20 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
 
   @media (width < 40rem) {
     .header-estimate {
-      --estimate-compact-padding: 0.5rem;
-      --estimate-font-size: 0.75rem;
+      display: none;
+    }
+
+    .mobile-estimate {
+      display: block;
+    }
+
+    .header-inner {
+      gap: 0.375rem;
+      padding-inline: clamp(0.375rem, 2.5vw, 1rem);
+    }
+
+    .home-header .header-inner {
+      padding-inline-start: clamp(0.375rem, 2.5vw, 1rem);
     }
   }
 
@@ -282,10 +312,8 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
       gap: 0.25rem;
     }
 
-    .header-estimate {
-      --estimate-compact-padding: 0.375rem;
-      --estimate-font-size: 0.6875rem;
-      --estimate-icon-display: none;
+    .header-social {
+      --social-control-width: 2.125rem;
     }
 
     .language-link {
@@ -293,15 +321,22 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
     }
   }
 
+  @media (width < 22rem) {
+    .language-globe,
+    .language-link[aria-busy="true"] .language-spinner {
+      display: none;
+    }
+  }
+
   @media (width >= 40rem) {
     .header-identity {
-      gap: clamp(1rem, 5vw, 3.25rem);
+      gap: clamp(1rem, 3vw, 2rem);
     }
 
     .header-estimate {
       display: flex;
       align-items: center;
-      gap: clamp(1rem, 2.4vw, 1.625rem);
+      gap: clamp(0.75rem, 1.4vw, 1.25rem);
     }
 
     .header-estimate::before {
@@ -314,9 +349,22 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
 
   @media (width >= 62rem) {
     .header-inner {
+      --header-gutter: clamp(1rem, 3.5vw, 3rem);
+
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
-      padding-inline: clamp(2rem, 5.5vw, 5rem) clamp(1rem, 2vw, 2rem);
+      padding-inline: var(--header-gutter);
+    }
+
+    .home-header {
+      container-type: inline-size;
+    }
+
+    .home-header .header-brand {
+      --header-start: calc(max(0px, (100cqw - var(--header-content-width)) / 2) + var(--header-gutter));
+      --hero-start: max(var(--home-wide-gutter), (100cqw - 82rem) / 2);
+
+      translate: calc(var(--hero-start) - var(--header-start));
     }
 
     .desktop-nav {
@@ -325,20 +373,21 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
     }
 
     .header-tools {
-      gap: 1.625rem;
+      gap: clamp(1rem, 1.9vw, 1.625rem);
       margin-inline-start: 0;
     }
 
     .header-social {
+      --social-control-width: 2.75rem;
+
       position: relative;
-      display: block;
     }
 
     .language-link::after,
     .header-social::before {
       position: absolute;
       inset-block: 0.375rem;
-      inset-inline-start: -0.8125rem;
+      inset-inline-start: -0.5rem;
       inline-size: 1px;
       background: var(--chrome-rule);
       content: "";

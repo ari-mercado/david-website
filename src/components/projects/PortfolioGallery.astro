@@ -1,156 +1,203 @@
 ---
-import { Maximize } from "lucide-astro";
+import { ArrowDown, ArrowUp, Maximize } from "lucide-astro";
 import type { Locale } from "~/i18n/config";
 import { portfolioCopy } from "~/i18n/portfolio";
-import type { GalleryData } from "~/lib/portfolio-catalog";
-import {
-  photoRatio,
-  photoSources,
-  photoUrl,
-  portfolioPhotoSizes,
-} from "~/lib/portfolio-layout";
-import { portfolioSettings } from "~/lib/portfolio-settings";
 
 interface Props {
-  data: GalleryData;
   locale: Locale;
 }
 
-const { data, locale } = Astro.props;
+const { locale } = Astro.props;
 const copy = portfolioCopy[locale];
-const label = (index: number) =>
-  data.photos[index].alt ||
-  copy.photo.replace("{number}", String(data.all.indexOf(index) + 1));
-const initial = data.all.slice(0, portfolioSettings.batchSize);
 ---
 
-<portfolio-gallery data-catalog={JSON.stringify(data)} lang={locale}>
-  <script is:inline>
-    // ISR serves the same HTML for all queries. Defer the default lazy photos
-    // on deep links until the enhanced gallery can render the requested filter.
-    if (new URLSearchParams(location.search).has("category")) {
-      document.currentScript.parentElement.dataset.pendingFilter = "";
-    }
-  </script>
-  <noscript><style is:inline>portfolio-gallery [data-filters] { display: none; }</style></noscript>
-  <div class="site-container portfolio-filters" role="group" aria-label={copy.filters} data-filters inert>
-    <button type="button" data-category="all" aria-controls="portfolio-grid" aria-pressed="true">{copy.all}</button>
-    {data.categories.map(({ id, label }) => (
-      <button type="button" data-category={id} aria-controls="portfolio-grid" aria-pressed="false">{label}</button>
-    ))}
+<section class="site-chrome portfolio" id="projects" aria-labelledby="portfolio-heading" tabindex="-1" data-portfolio>
+  <div class="site-container portfolio-heading">
+    <p class="portfolio-eyebrow">{copy.eyebrow}</p>
+    <h2 id="portfolio-heading">{copy.heading}</h2>
+    <p class="portfolio-summary">{copy.description}</p>
   </div>
 
-  <div id="portfolio-grid" data-grid>
-    {initial.map((index) => {
-      const photo = data.photos[index];
-      return (
-        <a
-          class="portfolio-tile"
-          data-photo={index}
-          href={photo.originalUrl}
-          aria-label={`${copy.open}: ${label(index)}`}
-          style={`--tile-ratio:${photoRatio(photo)}`}
-        >
-          <img
-            src={photoUrl(photo, 520)}
-            srcset={photoSources(photo)}
-            sizes={portfolioPhotoSizes}
-            width={photo.width}
-            height={photo.height}
-            alt={label(index)}
-            loading="lazy"
-            decoding="async"
-          />
-          <span class="portfolio-expand"><Maximize size={21} aria-hidden="true" /></span>
-        </a>
-      );
-    })}
+  <div class="portfolio-filters site-container" role="group" aria-label={copy.filters} data-filters hidden>
+    <button type="button" data-category="all" aria-controls="portfolio-grid" aria-pressed="true">{copy.all}</button>
+  </div>
+  <template data-category-template>
+    <button type="button" data-category aria-controls="portfolio-grid" aria-pressed="false"></button>
+  </template>
+
+  <div class="portfolio-body" data-body>
+    <div class="portfolio-skeleton" data-skeleton aria-hidden="true">
+      {Array.from({ length: 12 }, () => <span></span>)}
+    </div>
+    <div id="portfolio-grid" class="portfolio-grid" data-grid></div>
   </div>
   <template data-tile-template>
     <a class="portfolio-tile" data-photo>
       <img alt="" loading="lazy" decoding="async" />
-      <span class="portfolio-expand"><Maximize size={21} aria-hidden="true" /></span>
+      <span class="portfolio-expand"><Maximize size={19} aria-hidden="true" /></span>
     </a>
   </template>
-  <div class="portfolio-more">
-    <button type="button" data-more aria-controls="portfolio-grid" hidden>{copy.more}</button>
-    <span class="portfolio-status" data-status role="status"></span>
+
+  <div class="portfolio-controls">
+    <p class="visually-hidden" data-status role="status"></p>
+    <p class="portfolio-message" data-message hidden></p>
+    <button class="portfolio-button" type="button" data-retry hidden>{copy.retry}</button>
+    <button class="portfolio-button" type="button" data-more aria-controls="portfolio-grid" hidden>
+      {copy.more} <ArrowDown size={16} aria-hidden="true" />
+    </button>
+    <button class="portfolio-button" type="button" data-less aria-controls="portfolio-grid" hidden>
+      {copy.less} <ArrowUp size={16} aria-hidden="true" />
+    </button>
+    <noscript>
+      <style is:inline> #projects [data-body] { display: none; } </style>
+      <p>{copy.noScript}</p>
+    </noscript>
   </div>
-</portfolio-gallery>
+</section>
 
 <script>
-  import "~/lib/portfolio-gallery";
+  import "~/lib/portfolio-bootstrap";
 </script>
 
-<style is:global>
-  portfolio-gallery {
-    --portfolio-gap: 8px;
+<style>
+  .portfolio {
+    padding-block: var(--home-section-padding);
+  }
 
-    display: block;
+  .portfolio-heading {
+    margin-block-end: clamp(1rem, 2.5vw, 1.75rem);
+    text-align: center;
+  }
+
+  .portfolio-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.875rem;
+    margin-inline: auto;
+    color: var(--site-accent);
+    font-size: clamp(0.875rem, 1.8vw, 1.125rem);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .portfolio-eyebrow::before,
+  .portfolio-eyebrow::after {
+    flex: 0 1 clamp(1.5rem, 6.5vw, 4.125rem);
+    block-size: 1px;
+    background: var(--site-accent);
+    content: "";
+  }
+
+  h2 {
+    max-inline-size: 30ch;
+    margin: 0.25rem auto 0;
+    color: inherit;
+    font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .portfolio-summary {
+    max-inline-size: 65ch;
+    margin: 0.5rem auto 0;
+    font-size: var(--site-text-size);
+    line-height: 1.5;
+    text-wrap: pretty;
   }
 
   .portfolio-filters {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: clamp(0.375rem, 1vw, 0.625rem);
-    margin-block-end: clamp(1.25rem, 3vw, 2.25rem);
+    gap: 0.375rem;
+    margin-block-end: 0.875rem;
   }
 
   .portfolio-filters button,
-  .portfolio-more button {
+  .portfolio-button {
     max-inline-size: 100%;
     min-block-size: 2.75rem;
-    padding: 0.5rem 1.125rem;
-    border: 1px solid var(--site-accent-on-light);
+    padding: 0.375rem 1rem;
+    border: 1px solid rgb(255 255 255 / 68%);
     border-radius: 2rem;
     color: inherit;
-    background: transparent;
+    background: var(--site-surface-raised);
+    font-size: 0.875rem;
     font-weight: 700;
     line-height: 1.25;
+    overflow-wrap: anywhere;
     cursor: pointer;
   }
 
-  .portfolio-filters button {
-    min-block-size: 2.25rem;
-    padding: 0.25rem clamp(0.625rem, 1.5vw, 1rem);
-    font-size: clamp(0.8125rem, 0.75rem + 0.25vw, 0.9375rem);
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
-  .portfolio-more {
+  .portfolio-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    padding-inline: var(--site-gutter);
     text-align: center;
   }
 
-  .portfolio-more button {
-    margin-block-start: clamp(1.25rem, 3vw, 2rem);
+  .portfolio-controls:has(button:not([hidden])) {
+    margin-block-start: 1rem;
+  }
+
+  .portfolio-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-color: var(--site-accent);
     border-radius: 0.5rem;
+    background: transparent;
+  }
+
+  .portfolio-button:disabled {
+    opacity: 0.65;
+    cursor: wait;
   }
 
   .portfolio-filters button[aria-pressed="true"],
-  .portfolio-more button {
+  .portfolio-button:not(:disabled):hover {
+    border-color: var(--site-accent);
     color: var(--site-text-dark);
     background: var(--site-accent);
   }
 
-  .portfolio-filters button[aria-pressed="false"]:hover,
-  .portfolio-more button:hover {
-    color: var(--site-text-dark);
-    background: #ffe7d6;
+  .portfolio-filters button[aria-pressed="false"]:hover {
+    border-color: var(--site-accent);
   }
 
-  portfolio-gallery [data-grid] {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--portfolio-gap);
+  .portfolio-message {
+    flex-basis: 100%;
+    max-inline-size: none;
+  }
+
+  .portfolio-body {
+    --portfolio-gap: 8px;
+
     inline-size: calc(100% - 2 * clamp(0.75rem, 2.5vw, 1.75rem));
     max-inline-size: 1400px;
     margin-inline: auto;
   }
 
-  portfolio-gallery [hidden],
-  portfolio-gallery[data-pending-filter] [data-grid] {
+  .portfolio-grid,
+  .portfolio-skeleton {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--portfolio-gap);
+  }
+
+  .portfolio-skeleton span {
+    flex: 1 1 20%;
+    block-size: clamp(9rem, 17vw, 16rem);
+    border-radius: 0.5rem;
+    background: var(--site-surface-raised);
+  }
+
+  .portfolio [hidden] {
     display: none;
   }
 
@@ -158,13 +205,12 @@ const initial = data.all.slice(0, portfolioSettings.batchSize);
     position: relative;
     display: block;
     flex: none;
-    inline-size: min(100%, var(--tile-width, calc(var(--tile-ratio) * var(--tile-fallback-height, clamp(15rem, 19vw, 23rem)))));
-    block-size: var(--tile-height, auto);
-    aspect-ratio: var(--tile-ratio);
+    inline-size: var(--tile-width);
+    block-size: var(--tile-height);
     overflow: hidden;
-    border-radius: 0.45rem;
-    color: var(--site-text-dark);
-    background: var(--site-border-light, #e2e4e6);
+    border-radius: 0.5rem;
+    color: var(--site-text-light);
+    background: var(--site-surface-raised);
   }
 
   .portfolio-tile img {
@@ -176,15 +222,15 @@ const initial = data.all.slice(0, portfolioSettings.batchSize);
 
   .portfolio-expand {
     position: absolute;
-    inset-inline-end: 0.375rem;
-    inset-block-end: 0.375rem;
+    inset-block-start: 0.25rem;
+    inset-inline-end: 0.25rem;
     display: grid;
     inline-size: 44px;
     block-size: 44px;
     place-items: center;
-    border-radius: 50%;
+    border-radius: 0.375rem;
     color: white;
-    background: rgb(24 27 30 / 78%);
+    background: rgb(24 27 30 / 85%);
   }
 
   .portfolio-tile:is(:hover, :focus-visible) .portfolio-expand {
@@ -192,33 +238,99 @@ const initial = data.all.slice(0, portfolioSettings.batchSize);
     background: var(--site-accent);
   }
 
-  .portfolio-filters button:focus-visible,
-  .portfolio-more button:focus-visible,
-  .portfolio-tile:focus-visible {
-    z-index: 1;
-    outline: var(--site-focus-width) solid var(--site-focus-on-light);
-    outline-offset: var(--site-focus-offset);
+  .portfolio-tile[aria-busy="true"] .portfolio-expand svg {
+    display: none;
   }
 
-  @media (width < 64rem) {
-    portfolio-gallery {
-      --tile-fallback-height: 31vw;
-    }
+  .portfolio-tile[aria-busy="true"] .portfolio-expand::after {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: 2px solid currentcolor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    content: "";
   }
 
-  @media (width < 40rem) {
-    portfolio-gallery {
-      --portfolio-gap: 6px;
-      --tile-fallback-height: 52vw;
-    }
-  }
-
-  .portfolio-status {
+  .visually-hidden {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  @media (width < 40rem) {
+    .portfolio-body {
+      --portfolio-gap: 6px;
+    }
+
+    .portfolio-filters button {
+      padding-inline: 0.625rem;
+      font-size: 0.8125rem;
+    }
+
+    .portfolio-skeleton span {
+      flex-basis: 40%;
+      block-size: 34vw;
+    }
+
+    .portfolio-skeleton span:nth-child(n + 7) {
+      display: none;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .portfolio-eyebrow {
+      font-size: clamp(1.1875rem, 1.85vw, 1.375rem);
+      line-height: 1.1;
+    }
+
+    h2 {
+      margin-block-start: 0.1875rem;
+      font-size: clamp(1.75rem, 3.05vw, 2.75rem);
+    }
+
+    .portfolio-summary {
+      margin-block-start: 0.1875rem;
+      line-height: 1.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .portfolio-tile[data-entering] {
+      animation: portfolio-tile-in 280ms ease both;
+    }
+
+    .portfolio-tile[aria-busy="true"] .portfolio-expand::after {
+      animation: portfolio-opening 0.75s linear infinite;
+    }
+  }
+
+  @keyframes portfolio-opening {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes portfolio-tile-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.375rem);
+    }
+  }
+</style>
+
+<style is:global>
+  html.portfolio-transition::view-transition-old(root) {
+    display: none;
+  }
+
+  html.portfolio-transition::view-transition-new(root) {
+    animation: none;
+  }
+
+  html.portfolio-transition::view-transition-group(*) {
+    animation-duration: 280ms;
   }
 </style>
