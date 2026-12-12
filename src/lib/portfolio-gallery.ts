@@ -6,7 +6,12 @@ import {
   updatePortfolioLocation,
 } from "./portfolio-api";
 import type { PortfolioBatch, PortfolioCategory } from "./portfolio-catalog";
-import { layoutPortfolio, photoSources, photoUrl } from "./portfolio-layout";
+import {
+  layoutPortfolio,
+  photoRatio,
+  photoSources,
+  photoUrl,
+} from "./portfolio-layout";
 
 const galleryWidths = [320, 480, 640, 800, 960];
 const motion = "(prefers-reduced-motion: reduce)";
@@ -146,6 +151,10 @@ export function initializePortfolio(
       image.alt = alt;
       if (!previous) {
         tile.dataset.photo = photo.id;
+        tile.toggleAttribute(
+          "data-crop",
+          photoRatio(photo) === photo.width / photo.height,
+        );
         tile.href = photoUrl(photo, 1920);
         image.width = photo.width;
         image.height = photo.height;

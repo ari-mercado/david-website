@@ -283,6 +283,16 @@ const copy = portfolioCopy[locale];
     }
   }
 
+  @media (width >= 62rem) {
+    .portfolio-skeleton span {
+      block-size: clamp(8.1rem, 15.3vw, 14.4rem);
+    }
+
+    .portfolio-tile[data-crop] img {
+      object-fit: cover;
+    }
+  }
+
   @media (width >= 64rem) {
     .portfolio-eyebrow {
       font-size: clamp(1.1875rem, 1.85vw, 1.375rem);

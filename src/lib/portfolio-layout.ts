@@ -39,12 +39,18 @@ export function layoutPortfolio(
       ? width * 0.31
       : Math.max(240, width * 0.19);
 
-  return justifyPhotos(photos, width, idealHeight, gap, {
+  const tiles = justifyPhotos(photos, width, idealHeight, gap, {
     maxPhotos: phone ? 2 : tablet ? 3 : width < 1600 ? 4 : 5,
     minimumTileWidth: phone ? width * 0.28 : Math.min(200, width * 0.22),
     fillLastRow: phone,
     balanceLastRow: true,
   });
+
+  if (viewportWidth < 992) return tiles;
+  return tiles.map((tile) => ({
+    ...tile,
+    height: Math.max(44, tile.height * 0.9),
+  }));
 }
 
 export function justifyPhotos(

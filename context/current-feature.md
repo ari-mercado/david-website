@@ -102,3 +102,4 @@ Owner confirmations for the business details and deployment settings are tracked
 - Median mobile Lighthouse performance improved from 94 to 97 and LCP from 2.86s to 2.03s. See the [feature plan and verification record](features/integrated-portfolio/README.md) for the complete results and preview checks.
 - The desktop Projects photo grid aligns with the navbar logo and language switch. Both locales passed browser verification on the active feature branch.
 - The desktop Services cards share the gallery’s navbar alignment and use flat white surfaces with square, borderless edges. The update is locally verified in both locales.
+- The desktop Projects gallery keeps its justified widths with thumbnails 10% shorter. Verified both locales against the narrow-screen and desktop baselines.

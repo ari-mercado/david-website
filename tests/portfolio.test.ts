@@ -295,3 +295,18 @@ test("phone rows use at most two large tiles and fill even a single-photo last r
       0.001,
   );
 });
+
+test("desktop portrait rows keep their justified widths and trim 10% of their height", () => {
+  const asset = photo("portrait");
+  const image = { originalUrl: asset.secure_url, width: 1200, height: 1600 };
+  const photos = Array.from({ length: 12 }, () => image);
+  const width = 1320;
+  const gap = 8;
+  const row = layoutPortfolio(photos, width, gap, 1440).slice(0, 4);
+
+  assert.ok(row.every(({ height }) => Math.abs(height - 388.8) < 0.001));
+  assert.ok(
+    Math.abs(row.reduce((sum, tile) => sum + tile.width, gap * 3) - width) <
+      0.001,
+  );
+});

@@ -98,3 +98,7 @@ The Projects photo grid and its loading placeholders share the navbar’s visibl
 ### Services card alignment and edges
 
 The Services card grid shares the desktop gallery’s navbar alignment from 992px upward. At 1440px the cards run from x=72px to x=1392px. The cards use a solid white surface and square corners. Removing the outline, corner mask and shadow leaves a clean visible edge. The orange accents remain inside the cards. Chrome verified both locales at 390, 820, 991, 992, 1024, 1440 and 1920px, including the existing Services heading and narrow-screen gutters. Both local preview ports were restarted and checked at desktop width after the original server served stale card CSS. The production build and targeted Stylelint passed.
+
+### Desktop thumbnail height
+
+The gallery keeps its original justified widths and row grouping, with desktop thumbnails 10% shorter from 992px upward. At 1440px the first All Photos row contains four photos and measures 326px tall, down from 362px. Standard-ratio thumbnails use a light vertical crop to fill the shorter tiles. Extreme ratios stay fully visible and the lightbox retains full images. Chrome verified both locales at 390, 820, 991, 992, 1024, 1440 and 1920px, including the navbar alignment and unchanged widths and heights below 992px. The production build, nine tests and targeted lint checks passed.
