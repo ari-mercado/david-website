@@ -118,3 +118,7 @@ Owner confirmations for the business details and deployment settings are tracked
 ## Desktop carousel controls
 
 **Status:** Complete and locally verified on `feature/about-section-reference`. All desktop controls share a centered width based on the widest fitted photo. See the [desktop carousel feature record](features/23-desktop-carousel-controls.md).
+
+## Desktop hero heading
+
+**Status:** Complete and locally verified on `feature/about-section-reference`. Both homepages on port 4322 stack the collage below the hero text and buttons under 1170px. The English heading keeps “and Remodeling” together at the tested widths. See the [desktop hero heading feature record](features/24-desktop-hero-heading.md).

@@ -42,8 +42,8 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
               src={photoUrl(photo, index === 1 ? 480 : 360)}
               srcset={photoSources(photo, [160, 240, 360, 480, 640, 800])}
               sizes={index === 1
-                ? "(min-width: 62rem) min(calc(30.6vw - 17px), 431px), (min-width: 50rem) 22vw, min(36vw, 245px)"
-                : "(min-width: 62rem) min(calc(27vw - 15px), 379px), (min-width: 50rem) 18vw, min(30vw, 204px)"}
+                ? "(min-width: 73.125rem) min(calc(30.6vw - 17px), 431px), min(36vw, 268px)"
+                : "(min-width: 73.125rem) min(calc(27vw - 15px), 379px), min(30vw, 220px)"}
               width={photo.width}
               height={photo.height}
               alt=""
@@ -205,17 +205,11 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
     --hero-angle: 8deg;
   }
 
-  @media (width >= 50rem) {
+  @media (width >= 73.125rem) {
     .hero {
       --hero-glow-y: 34%;
     }
 
-    .hero-inner {
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
-    }
-  }
-
-  @media (width >= 62rem) {
     .hero-inner {
       grid-template-columns: minmax(0, 0.35fr) minmax(0, 0.65fr);
       column-gap: clamp(0.5rem, 0.9vw, 1rem);
@@ -314,6 +308,12 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
           close
         );
       }
+    }
+  }
+
+  @media (width >= 96rem) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
     }
   }
 </style>
