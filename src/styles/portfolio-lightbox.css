@@ -135,6 +135,30 @@ html.portfolio-lightbox-open {
   object-fit: cover;
 }
 
+@media (width >= 62rem) {
+  .portfolio-lightbox {
+    --controls-width: max(22rem, var(--portfolio-lightbox-controls-width, 100%));
+    --controls-inset: max(0.375rem, (100% - var(--controls-width)) / 2);
+  }
+
+  .portfolio-lightbox :is(.pswp__top-bar, .pswp__portfolio-thumbnails) {
+    inset-inline: var(--controls-inset);
+    inline-size: auto;
+  }
+
+  .portfolio-lightbox .pswp__button--arrow--prev {
+    inset-inline-start: var(--controls-inset);
+  }
+
+  .portfolio-lightbox .pswp__button--arrow--next {
+    inset-inline-end: var(--controls-inset);
+  }
+
+  .portfolio-lightbox .pswp__button--close {
+    inset-inline-end: calc(var(--controls-inset) + max(0.625rem, env(safe-area-inset-right)));
+  }
+}
+
 @media (width < 40rem) {
   .portfolio-lightbox .pswp__button--arrow {
     inline-size: 44px;

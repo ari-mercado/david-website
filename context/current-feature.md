@@ -103,3 +103,18 @@ Owner confirmations for the business details and deployment settings are tracked
 - The desktop Projects photo grid aligns with the navbar logo and language switch. Both locales passed browser verification on the active feature branch.
 - The desktop Services cards share the gallery’s navbar alignment and use flat white surfaces with square, borderless edges. The update is locally verified in both locales.
 - The desktop Projects gallery keeps its justified widths with thumbnails 10% shorter. Verified both locales against the narrow-screen and desktop baselines.
+
+## About section reference
+
+**Status:** Complete and locally verified on `feature/about-section-reference`. The English and Spanish homepages show the updated layout and matching repository collage on port 4322. See the [About feature record](features/21-about-section-reference.md).
+
+- The phone collage’s orange backing is tucked behind its top-left corner. Verified the phone treatment and tablet transition in both locales.
+- The About DATOX, Our Services and Service Areas labels use the site’s primary orange in both locales. Verified at desktop, tablet and phone widths.
+
+## Desktop hero photo size
+
+**Status:** Complete and locally verified on `feature/about-section-reference`. The second desktop enlargement brings the collage to 900 × 359px at a 1440px viewport in both languages. See the [desktop hero photo feature record](features/22-desktop-hero-photo-size.md).
+
+## Desktop carousel controls
+
+**Status:** Complete and locally verified on `feature/about-section-reference`. All desktop controls share a centered width based on the widest fitted photo. See the [desktop carousel feature record](features/23-desktop-carousel-controls.md).

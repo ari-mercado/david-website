@@ -41,7 +41,7 @@ interface Messages {
     };
     about: {
       eyebrow: string;
-      heading: string;
+      heading: [string, string];
       description: string;
       imageAlt: string;
       values: Record<
@@ -151,10 +151,11 @@ export const messages = {
       },
       about: {
         eyebrow: "About DATOX",
-        heading: "Local Expertise. Quality Craftsmanship.",
+        heading: ["Local Expertise.", "Quality Craftsmanship."],
         description:
           "is an Orange County-based general contracting company focused on quality, reliability, and attention to detail. We work closely with our clients to bring their vision to life, whether it is a remodel, renovation, or a new construction project.",
-        imageAlt: "Bedroom with white bedding and recessed lighting",
+        imageAlt:
+          "DATOX project collage featuring kitchens, a bedroom, an entryway, and a bathroom",
         values: {
           craftsmanship: "Quality\nCraftsmanship",
           communication: "Honest\nCommunication",
@@ -269,10 +270,11 @@ export const messages = {
       },
       about: {
         eyebrow: "Sobre DATOX",
-        heading: "Experiencia local. Trabajo de calidad.",
+        heading: ["Experiencia local.", "Trabajo de calidad."],
         description:
           "es una empresa de contratación general con sede en el condado de Orange que se enfoca en la calidad, la confiabilidad y la atención a los detalles. Colaboramos de cerca con nuestros clientes para hacer realidad su visión, ya sea una remodelación, una renovación o una obra nueva.",
-        imageAlt: "Dormitorio con ropa de cama blanca e iluminación empotrada",
+        imageAlt:
+          "Collage de proyectos de DATOX con cocinas, un dormitorio, una entrada y un baño",
         values: {
           craftsmanship: "Trabajo\nde calidad",
           communication: "Comunicación\nhonesta",

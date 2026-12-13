@@ -8,6 +8,9 @@ import { photoUrl } from "./portfolio-layout";
 
 const maximumWidth = 1920;
 const thumbnailWidth = 160;
+const imagePadding = { top: 72, bottom: 87 };
+const desktopImageInset = 58;
+const controlAllowance = 128;
 let stylesInstalled = false;
 const arrowIcon = `<svg class="pswp__icn" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -30,16 +33,17 @@ export function openPortfolioLightbox(
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
+  const slides = photos.map((photo) => {
+    const width = Math.min(photo.width, maximumWidth);
+    return {
+      src: photoUrl(photo, width),
+      width,
+      height: Math.max(1, Math.round((photo.height * width) / photo.width)),
+      alt: photo.alt,
+    };
+  });
   const modal = new PhotoSwipe({
-    dataSource: photos.map((photo) => {
-      const width = Math.min(photo.width, maximumWidth);
-      return {
-        src: photoUrl(photo, width),
-        width,
-        height: Math.max(1, Math.round((photo.height * width) / photo.width)),
-        alt: photo.alt,
-      };
-    }),
+    dataSource: slides,
     index,
     mainClass: "portfolio-lightbox",
     bgOpacity: 0.93,
@@ -70,12 +74,10 @@ export function openPortfolioLightbox(
     arrowNextTitle: copy.next,
     arrowNextSVG: arrowIcon,
     errorMsg: copy.loadError,
-    paddingFn: ({ x }) => ({
-      top: 72,
-      bottom: 87,
-      left: x < 640 ? 8 : 58,
-      right: x < 640 ? 8 : 58,
-    }),
+    paddingFn: ({ x }) => {
+      const inset = x < 640 ? 8 : desktopImageInset;
+      return { ...imagePadding, left: inset, right: inset };
+    },
     zoom: false,
   });
 
@@ -88,6 +90,25 @@ export function openPortfolioLightbox(
       ?.focus({ preventScroll: true });
 
   modal.on("bindEvents", focusClose);
+
+  modal.on("resize", () => {
+    const { x, y } = modal.viewportSize;
+    const availableWidth = x - 2 * desktopImageInset;
+    const availableHeight = y - imagePadding.top - imagePadding.bottom;
+    // Use the whole carousel so the controls stay in place between photos.
+    const widestFit = slides.reduce(
+      (widest, { width, height }) =>
+        Math.max(
+          widest,
+          Math.min(width, availableWidth, (availableHeight * width) / height),
+        ),
+      0,
+    );
+    modal.element?.style.setProperty(
+      "--portfolio-lightbox-controls-width",
+      `${Math.ceil(widestFit) + controlAllowance}px`,
+    );
+  });
 
   modal.on("uiRegister", () => {
     const toolbar = modal.ui;

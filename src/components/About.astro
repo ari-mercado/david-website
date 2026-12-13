@@ -1,10 +1,10 @@
 ---
-import { BadgeCheck, MessagesSquare, Target, UsersRound } from "lucide-astro";
+import { Image } from "astro:assets";
+import { Crosshair, HardHat, MessageCircleMore, UsersRound } from "lucide-astro";
+import collage from "~/assets/collage3.webp";
 import { businessName } from "~/data/business";
-import { homePhotos } from "~/data/home-photos";
 import type { Locale } from "~/i18n/config";
 import { messages } from "~/i18n/messages";
-import { photoSources, photoUrl } from "~/lib/portfolio-layout";
 
 interface Props {
   locale: Locale;
@@ -12,12 +12,10 @@ interface Props {
 
 const { locale } = Astro.props;
 const copy = messages[locale].home.about;
-const photo = homePhotos.about;
-const backgroundPhoto = photoUrl(photo, 960);
 const values = [
-  { label: "craftsmanship", Icon: BadgeCheck },
-  { label: "communication", Icon: MessagesSquare },
-  { label: "detail", Icon: Target },
+  { label: "craftsmanship", Icon: HardHat },
+  { label: "communication", Icon: MessageCircleMore },
+  { label: "detail", Icon: Crosshair },
   { label: "service", Icon: UsersRound },
 ] as const;
 ---
@@ -26,13 +24,15 @@ const values = [
   <div class="site-container about-layout">
     <div class="about-copy">
       <p class="about-eyebrow">{copy.eyebrow}</p>
-      <h2 id="about-heading">{copy.heading}</h2>
-      <p class="about-description"><strong>{businessName}</strong> {copy.description}</p>
-      <ul class="about-values" role="list" style={{ "--about-values-photo": `url("${backgroundPhoto}")` }}>
+      <h2 id="about-heading">
+        <span>{copy.heading[0]}</span>{" "}<span>{copy.heading[1]}</span>
+      </h2>
+      <p class="about-description">{businessName} {copy.description}</p>
+      <ul class="about-values" role="list">
         {
           values.map(({ label, Icon }) => (
             <li>
-              <Icon size={34} strokeWidth={2} aria-hidden="true" />
+              <Icon size={40} strokeWidth={1.7} aria-hidden="true" />
               <span>{copy.values[label]}</span>
             </li>
           ))
@@ -40,198 +40,176 @@ const values = [
       </ul>
     </div>
 
-    <div class="about-photo">
-      <img
-        src={photoUrl(photo, 520)}
-        srcset={photoSources(photo)}
-        sizes="32vw"
-        width={photo.width}
-        height={photo.height}
-        alt={copy.imageAlt}
-        loading="lazy"
-        decoding="async"
-      />
+    <div class="about-collage">
+      <div class="about-frame">
+        <Image
+          src={collage}
+          alt={copy.imageAlt}
+          widths={[360, 520, 720, 960, 1333]}
+          sizes="(min-width: 90rem) 33rem, (min-width: 62rem) 38vw, (min-width: 49rem) 44rem, calc(100vw - 2.5rem)"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
     </div>
   </div>
 </section>
 
 <style>
   .about {
-    --site-gutter: clamp(1.25rem, 3.65vw, 3.5rem);
-    --site-content-width: var(--home-wide-content-width);
+    --site-gutter: clamp(1.25rem, 4.4vw, 4.5rem);
+    --site-content-width: 44rem;
 
-    padding-block: var(--home-section-padding) clamp(3rem, 4.65vw, 4rem);
-    color: #111220;
-    background: linear-gradient(#f5f5f7, #f2f2f4);
+    padding-block: var(--home-section-padding);
+    color: var(--site-text-dark);
+    background: linear-gradient(123deg, #f7f3f0 10%, #fcf9f7 10% 88%, #f8f4f1 88%);
   }
 
   .about-layout {
     display: grid;
     align-items: center;
-    gap: clamp(1.25rem, 3.65vw, 3.5rem);
+    gap: clamp(2rem, 5.5vw, 5rem);
   }
 
-  .about-photo {
+  .about-collage {
     position: relative;
-    grid-area: photo;
-    overflow: hidden;
-    aspect-ratio: 1.65;
-    border-radius: 0.75rem;
+    isolation: isolate;
   }
 
-  .about-photo img {
+  .about-collage::before {
     position: absolute;
-    inset: 0;
+    z-index: -1;
+    inset: 1% -2.5% -3% -1%;
+    border-radius: 0.5rem;
+    background: var(--site-accent);
+    transform: skewY(4deg) skewX(2deg);
+    content: "";
+  }
+
+  .about-frame {
+    overflow: hidden;
+    aspect-ratio: 1.5;
+    border: clamp(0.25rem, 0.65vw, 0.5rem) solid var(--site-surface-light);
+    border-radius: 0.75rem;
+    background: #e8e2de;
+    box-shadow: 0 0.625rem 1rem rgb(24 27 30 / 17%);
+  }
+
+  .about-frame img {
     display: block;
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    object-position: center 42%;
   }
 
   .about-eyebrow {
-    color: var(--site-accent-on-light);
-    font-size: 0.875rem;
-    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: clamp(0.875rem, 1.5vw, 1.5rem);
+    color: var(--site-accent);
+    font-size: clamp(1.0625rem, 1.65vw, 1.5rem);
+    font-weight: 800;
     line-height: 1.2;
-    text-transform: uppercase;
+  }
+
+  .about-eyebrow::after {
+    flex: 0 1 38%;
+    block-size: clamp(0.1875rem, 0.34vw, 0.3125rem);
+    background: var(--site-accent);
+    content: "";
   }
 
   h2 {
     max-inline-size: none;
     margin-block-start: var(--home-heading-gap);
     color: inherit;
-    font-size: clamp(1.75rem, 2.73vw, 2.55rem);
-    font-weight: 700;
-    line-height: 1.1;
+    font-size: clamp(1.75rem, 3vw, 3rem);
+    font-weight: 800;
+    line-height: 1.06;
     letter-spacing: -0.035em;
   }
 
-  .about-description {
-    max-inline-size: 72ch;
-    margin-block-start: var(--home-summary-gap);
-    font-size: var(--site-text-size);
-    line-height: 1.4;
+  h2 span {
+    display: block;
   }
 
-  .about-description strong {
-    font-weight: 700;
+  .about-description {
+    max-inline-size: none;
+    margin-block-start: clamp(0.875rem, 1.2vw, 1.25rem);
+    font-size: clamp(1rem, 1.34vw, 1.25rem);
+    line-height: 1.4;
   }
 
   .about-values {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 1rem;
-    margin: 0.875rem 0 0;
+    margin: clamp(1.125rem, 1.8vw, 1.75rem) 0 0;
     padding: 0;
-    color: var(--site-accent);
     list-style: none;
   }
 
   .about-values li {
-    display: grid;
-    justify-items: center;
-    align-content: start;
-    gap: 0.25rem;
-    padding-inline: 0.375rem;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: clamp(0.375rem, 2vw, 2rem);
+    padding: clamp(0.625rem, 1vw, 1rem) clamp(0.375rem, 2.7vw, 2.5rem);
   }
 
   .about-values li:nth-child(even) {
-    border-inline-start: 1px solid #adb0ba;
+    border-inline-start: 1px solid #cfcbca;
+  }
+
+  .about-values li:nth-child(n + 3) {
+    border-block-start: 1px solid #cfcbca;
+  }
+
+  .about-values svg {
+    flex: none;
+    inline-size: clamp(1.25rem, 3vw, 2.75rem);
+    block-size: auto;
+    color: var(--site-accent);
   }
 
   .about-values span {
-    color: #111220;
-    font-size: clamp(0.8125rem, 1.34vw, 0.9375rem);
+    min-inline-size: 0;
+    font-size: clamp(0.8125rem, 1.38vw, 1.3125rem);
     font-weight: 700;
     line-height: 1.15;
+    letter-spacing: -0.025em;
     white-space: pre-line;
   }
 
-  @media (width < 62rem) {
-    .about-photo {
-      display: none;
-    }
-
-    .about-values {
-      margin-block-start: clamp(1.25rem, 3.65vw, 3.5rem);
-      padding: 1.25rem 0.5rem;
-      border-radius: 0.75rem;
-      background: linear-gradient(rgb(17 18 32 / 78%), rgb(17 18 32 / 78%)),
-        var(--about-values-photo, none) center 42% / cover no-repeat var(--site-surface-dark);
-    }
-
-    .about-values span {
-      color: var(--site-text-light);
+  @media (width < 48rem) {
+    .about-collage::before {
+      inset: 0.5rem -2.5% 0.5rem 0.5rem;
+      transform: skewY(4deg);
+      transform-origin: top left;
     }
   }
 
-  @media (width < 48rem) {
-    .about-values {
-      margin-inline: calc(-1 * var(--site-gutter));
-      padding-block: 2rem;
-      border-radius: 0;
+  @media (width < 23rem) {
+    .about-values li {
+      gap: 0.25rem;
+      padding-inline: 0.25rem;
     }
   }
 
   @media (width >= 62rem) {
+    .about {
+      --site-content-width: var(--home-wide-content-width);
+    }
+
     .about-layout {
-      grid-template-areas: "photo copy";
-      grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+      grid-template-areas: "collage copy";
+      grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
     }
 
     .about-copy {
       grid-area: copy;
-      padding-inline-start: clamp(1rem, 2.5vw, 2rem);
-      border-inline-start: 1px solid #adb0ba;
-    }
-  }
-
-  @media (62rem <= width < 64rem) {
-    .about-photo {
-      background: var(--site-accent);
-      clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
     }
 
-    .about-photo::before,
-    .about-photo img {
-      inset-inline-start: 1.25rem;
-      inline-size: calc(100% - 1.25rem);
-    }
-
-    .about-photo::before {
-      position: absolute;
-      inset-block: 0;
-      background: var(--site-surface-light);
-      clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%);
-      content: "";
-    }
-
-    .about-photo img {
-      clip-path: polygon(calc(17% + 3px) 0, 100% 0, 100% 100%, 3px 100%);
-    }
-  }
-
-  @media (width >= 64rem) {
-    .about {
-      --site-gutter: var(--home-wide-gutter);
-    }
-
-    .about-photo {
-      border-inline-start: 12px solid var(--site-accent);
-    }
-
-    .about-description {
-      line-height: 1.28;
-    }
-
-    .about-values {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .about-values li + li {
-      border-inline-start: 1px solid #adb0ba;
+    .about-collage {
+      grid-area: collage;
     }
   }
 </style>

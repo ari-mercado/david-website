@@ -42,8 +42,8 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
               src={photoUrl(photo, index === 1 ? 480 : 360)}
               srcset={photoSources(photo, [160, 240, 360, 480, 640, 800])}
               sizes={index === 1
-                ? "(min-width: 62rem) min(25vw, 359px), (min-width: 50rem) 22vw, min(36vw, 245px)"
-                : "(min-width: 62rem) min(22vw, 315px), (min-width: 50rem) 18vw, min(30vw, 204px)"}
+                ? "(min-width: 62rem) min(calc(30.6vw - 17px), 431px), (min-width: 50rem) 22vw, min(36vw, 245px)"
+                : "(min-width: 62rem) min(calc(27vw - 15px), 379px), (min-width: 50rem) 18vw, min(30vw, 204px)"}
               width={photo.width}
               height={photo.height}
               alt=""
@@ -217,14 +217,15 @@ const showSocials = import.meta.env.DEV || businessContact.profiles.length > 0;
 
   @media (width >= 62rem) {
     .hero-inner {
+      grid-template-columns: minmax(0, 0.35fr) minmax(0, 0.65fr);
       column-gap: clamp(0.5rem, 0.9vw, 1rem);
     }
 
     .hero-collage {
       justify-self: start;
-      inline-size: min(57.5vw, 52rem);
+      inline-size: min(71vw - 2.5rem, 62.5rem);
       max-inline-size: none;
-      margin-inline: -0.75rem 0;
+      margin-inline: clamp(-3.125rem, -3.3vw, -2rem) 0;
     }
 
     @supports (clip-path: shape(from 0 0, line to 100% 0, close)) {
